@@ -1,0 +1,48 @@
+name: Harbor patch offline validation
+on:
+  push:
+    branches: [validation/harbor-patch-ci-20261219]
+permissions:
+  contents: read
+jobs:
+  scicode-offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: c91e613fb560e91df263eceb6a697881685ea9a6
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: test "$(uname -m)" = x86_64 && test "$(git rev-parse HEAD)" = c91e613fb560e91df263eceb6a697881685ea9a6
+      - run: python -m pip install pytest==9.2.0 PyYAML==6.0.5
+      - run: python -m pytest -q src/scicode-verified/tests/test_task_metadata.py src/scicode-verified/tests/test_verifier_outcomes.py
+  multimodal-offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: c63660114b251c41822b71a299680c1f42689ff4
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: test "$(uname -m)" = x86_64 && test "$(git rev-parse HEAD)" = c63660114b251c41822b71a299680c1f42689ff4
+      - run: python -m pip install pytest==9.2.0 PyYAML==6.0.5
+      - run: python -m pytest -q src/swebench-multimodal/tests
+  biocoder-metadata-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: b656af1f48d2c94be96e658532688b5ec9999d9e
+          persist-credentials: false
+      - name: Check metadata syntax only (no benchmark execution)
+        run: |
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD)" = b656af1f48d2c94be96e658532688b5ec9999d9e
+          python3 -m json.tool src/biocoder/adapter_metadata.json >/dev/null
