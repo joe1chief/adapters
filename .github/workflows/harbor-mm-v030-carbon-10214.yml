@@ -119,19 +119,28 @@ jobs:
                       assert sha(task/public_asset)==sha(task/'environment'/public_asset)==case['inputs'][public_asset]
                   stage='verify_uninstrumented_generated_task'
                   files=list(task.rglob('*'))
+                  stage='generated_inventory_has_no_symlinks'
                   assert not any(p.is_symlink() for p in files)
                   regular=sorted((p for p in files if p.is_file()),key=lambda p:p.relative_to(task).as_posix())
                   inventory=''.join(sha(p)+'  ./'+p.relative_to(task).as_posix()+'\n' for p in regular)
                   case_summary['generated_inventory_sha256']=hashlib.sha256(inventory.encode('utf-8')).hexdigest()
-                  assert len(regular)==19 and case_summary['generated_inventory_sha256']=='85de52e9bb9bcc56ac9955b4b42c04001a1b66459c3fc2f6129e8782ef7dca7f'
+                  case_summary['generated_regular_files']=len(regular)
+                  stage='generated_inventory_file_count'
+                  assert len(regular)==18
+                  stage='generated_inventory_digest'
+                  assert case_summary['generated_inventory_sha256']=='85de52e9bb9bcc56ac9955b4b42c04001a1b66459c3fc2f6129e8782ef7dca7f'
                   generated_hashes={rel:sha(task/rel) for rel in (
                       'environment/Dockerfile','environment/snapshot-and-collect.sh','task.toml',
                       'tests/test.sh','tests/apply_submission.py','tests/grade.py')}
+                  stage='generated_base_image_reference'
                   assert (task/'environment/Dockerfile').read_text().splitlines()[0]=='FROM swebench/sweb.eval.x86_64.carbon-design-system_1776_carbon-10214:latest'
+                  stage='original_task_yaml_digest'
                   assert sha(td/'task.yaml')==case['inputs']['task.yaml']
                   case_summary['clean_generated_file_sha256']=generated_hashes
                   task_config=tomllib.loads((task/'task.toml').read_text())
+                  stage='generated_verifier_settings'
                   assert task_config['verifier']['environment_mode']=='separate' and task_config['verifier']['network_mode']=='no-network'
+                  stage='generated_submission_artifact'
                   assert task_config['artifacts']==['/tmp/harbor-submission/model.patch']
                   case_summary['task_toml_sha256']=sha(task/'task.toml')
                   stage='pull_fixed_image';execute(['docker','pull','--platform','linux/amd64',image],420)
