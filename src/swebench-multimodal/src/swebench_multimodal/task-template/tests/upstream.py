@@ -927,7 +927,16 @@ def get_logs_eval(test_spec: TestSpec, log_fp: str) -> tuple[dict[str, str], boo
     """
     log_parser = PARSER_REGISTRY[test_spec.log_parser]
 
-    with open(log_fp) as f:
+    # Keep undecodable bytes distinct from real path characters. Limit recovery
+    # to Carbon's explicit pass/fail mode; absent tests have different semantics
+    # in fail-only mode, which remains strict.
+    errors = (
+        "surrogateescape"
+        if test_spec.log_parser == "parse_log_carbon"
+        and test_spec.eval_type == EvalType.PASS_AND_FAIL.value
+        else "strict"
+    )
+    with open(log_fp, encoding="utf-8", errors=errors) as f:
         content = f.read()
         # TODO fix constant here
         bad_codes = list(
