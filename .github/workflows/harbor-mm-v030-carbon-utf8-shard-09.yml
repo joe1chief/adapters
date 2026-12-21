@@ -338,6 +338,7 @@ jobs:
                   arm['per_test_counts'] = {b:{k:len(v) for k,v in status.items()} for b,status in per_test.items()}
                   arm['test_vector_sha256'] = hashlib.sha256(json.dumps(per_test, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
                   arm['fail_to_pass_targets'] = per_test.get('FAIL_TO_PASS', {})
+                  arm['expected_regression_failures'] = [name for name in per_test.get('PASS_TO_PASS', {}).get('failure', [])]
               compact['attempts'].append(arm)
           print('SANITIZED_SUMMARY '+json.dumps(compact),flush=True)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('## Carbon frozen shard exact-adapter Harbor diagnostic\nOnly sanitized outcomes; raw logs ephemeral. Not full480 or model parity.\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
