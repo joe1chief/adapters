@@ -1,0 +1,141 @@
+name: Grommet 2131 official no-op cross-check
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-grommet-2131-official-nop.yml]
+permissions:
+  contents: read
+jobs:
+  official-nop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out pinned official scorer
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: SWE-bench/SWE-bench
+          ref: 02e7a74ffd0b707aab73d203fe87bdc7c76afc8e
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Use locked dependencies and run one offline control
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/bootstrap"
+          "$RUNNER_TEMP/bootstrap/bin/pip" install uv==0.13.9
+          "$RUNNER_TEMP/bootstrap/bin/uv" sync --locked --no-dev --python 3.12
+          .venv/bin/python - <<'PY_OFFICIAL'
+          import hashlib, json, os, pathlib, platform, re, subprocess, urllib.request
+          from swebench.harness import run_evaluation as official
+          from swebench.harness.constants import START_TEST_OUTPUT, END_TEST_OUTPUT
+          from swebench.harness.grading import get_logs_eval, get_resolution_status
+          from swebench.task.repo import load_task_repo
+          
+          P = pathlib.Path
+          task = 'grommet__grommet-2131'
+          source = '8d3ed32f37af9ceb8b5778b92a0088384ed057d4'
+          engine = '02e7a74ffd0b707aab73d203fe87bdc7c76afc8e'
+          image = 'swebench/sweb.eval.x86_64.grommet_1776_grommet-2131@sha256:0ea1c7a0c982c10fd97616f797ab2356850ed47bf8cf47fa5cdb4f9a74004dfa'
+          image_id = 'sha256:8cc629fed25b5376a5f7847b404bfe9730566438501f08d04067e27baffdd24b'
+          inputs = {"Dockerfile":"0bab44db77767a39009381cc6e4ea225a3dbad46ae7d0c97157052c36df2b127","eval.sh":"f532cb714de37059e4cb895a8ac059087f2cbbb723595824c74a972877b47861","gold.patch":"65be038599e3b5af7fe8fb1c998ca3e341c3dfee8ec809540d3ff396ca4f77e1","problem_assets/0-42410611-dfc87f68-81f4-11e8-8f9b-7e1bc617165e.jpg":"1334ca1bc1302679fb1ae3e127e3067bffb9fc4c5789d9639fc5fc738444a193","problem_assets/codesandbox/index.html":"f8bd450b34e66c7c243657c9f75e4d1362f8840d8febedb581d68216550b99a9","problem_assets/codesandbox/index.js":"7c4bd9affea2d108d0a16a816a35bb2aac9f183dfb4c634e263f2afa08209a0c","problem_assets/codesandbox/package.json":"1ad77f0a8cc4e6cd40b89d56a7fdfe80bda117658558bad9e867ca603a91a54d","problem_statement.md":"8464f4c1ad1288b0a89e5dc5960e1c87aeb5b4df77fe81d7436c8b19ff47e43a","task.yaml":"0976cf0b93fc9ec1d250b76c158761c217e244d95422f9df592cd19237f9b295","test.patch":"4cddf3dcee84416597953a9d165906c401ab86753ba1b7ca95a2cc8ab2e69cde","tests.json":"e9e247bb48ccd201f15ac6151de02ecd6651ffc3974b9f6cd3122a06e57ac167"}
+          work = P(os.environ['RUNNER_TEMP']) / 'official-2131'
+          work.mkdir()
+          out = P(os.environ['RUNNER_TEMP']) / 'official-2131-receipt.json'
+          run_id = 'official-nop-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          receipt = dict(task=task, source=source, official_commit=engine, image=image, model_calls=0,
+                         baseline_control='no_submission', scope='official harness, restricted Docker settings; independent diagnostic, not strict Harbor acceptance')
+          stage = 'pin_sources'
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          try:
+              assert platform.machine() == 'x86_64'
+              assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == engine
+              assert subprocess.check_output(['git', 'hash-object', 'uv.lock'], text=True).strip() == 'c8197c00147247b892266d5c5117463fc015a15b'
+              receipt['official_lock_sha256'] = sha(P('uv.lock'))
+              tasks = work / 'task-repo'
+              for name, digest in inputs.items():
+                  dst = tasks / 'tasks' / task / name
+                  dst.parent.mkdir(parents=True, exist_ok=True)
+                  url = 'https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/' + source + '/tasks/' + task + '/' + name
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      dst.write_bytes(response.read())
+                  assert sha(dst) == digest
+              row, = load_task_repo(tasks, [task])
+              spec = official.make_test_spec({**row, 'image': image})
+              assert spec.eval_type == 'pass_and_fail' and spec.log_parser == 'parse_log_grommet'
+              assert len(spec.FAIL_TO_PASS) == 3 and len(spec.PASS_TO_PASS) == 40
+              assert not spec.image_assets.get('test_patch')
+              stage = 'pull_image'
+              pull = subprocess.run(['docker', 'pull', '--platform', 'linux/amd64', image], capture_output=True, timeout=420)
+              if pull.returncode:
+                  raise RuntimeError('immutable image pull failed')
+              client = official._docker_client()
+              detail = client.images.get(image)
+              assert detail.id == image_id and detail.attrs['Os'] == 'linux' and detail.attrs['Architecture'] == 'amd64'
+              receipt['image_id'] = detail.id
+              stage = 'official_noop'
+              official.RUN_EVALUATION_LOG_DIR = work / 'logs'
+              real_create = client.containers.create
+              def create_isolated(**kwargs):
+                  assert kwargs.get('image') == image
+                  assert not any(kwargs.get(k) for k in ('privileged', 'volumes', 'devices', 'ports'))
+                  kwargs.update(network_mode='none', cap_add=[], privileged=False)
+                  container = real_create(**kwargs)
+                  container.reload()
+                  host = container.attrs['HostConfig']
+                  receipt['observed_container'] = dict(network=host['NetworkMode'], privileged=host['Privileged'],
+                                                       added_caps=host['CapAdd'] or [], image_id=container.attrs['Image'],
+                                                       mounts=len(container.attrs['Mounts']))
+                  if receipt['observed_container'] != dict(network='none', privileged=False, added_caps=[], image_id=image_id, mounts=0):
+                      container.remove(force=True)
+                      raise RuntimeError('unexpected isolation')
+                  return container
+              client.containers.create = create_isolated
+              pred = dict(instance_id=task, model_name_or_path='reference-noop', model_patch='')
+              returned = official.run_instance(spec, pred, client, run_id, timeout=900, skip_patch=True, task_repo=str(tasks))
+              log_dir = official.RUN_EVALUATION_LOG_DIR / run_id / 'reference-noop' / task
+              logfile = log_dir / 'test_output.txt'
+              if logfile.is_file():
+                  receipt['raw_output_sha256'] = sha(logfile)
+                  receipt['raw_output_bytes'] = logfile.stat().st_size
+              if not returned:
+                  raise RuntimeError('official run yielded no report')
+              stage = 'compare_official_states'
+              _, report = returned
+              statuses, valid = get_logs_eval(spec, logfile)
+              raw = logfile.read_text(errors='replace')
+              if raw.count(START_TEST_OUTPUT) == raw.count(END_TEST_OUTPUT) == 1:
+                  slice_text = raw.split(START_TEST_OUTPUT, 1)[1].split(END_TEST_OUTPUT, 1)[0]
+              else:
+                  slice_text = ''
+              allowed = {}
+              for name in spec.FAIL_TO_PASS:
+                  pat = re.compile(r'^(PASS|FAIL)\s+' + re.escape(name) + r'(?:\s+\([\d.]+\s?(?:ms|s)\))?\s*$')
+                  allowed[name] = [m[1] for line in slice_text.splitlines() if (m := pat.fullmatch(line))]
+              receipt.update(official_valid=bool(valid), named_raw_jest_states=allowed,
+                             named_official_parser_states={name: statuses.get(name) for name in spec.FAIL_TO_PASS},
+                             effective_eval_sha256=sha(log_dir / 'eval.sh'), reference_report_sha256=sha(log_dir / 'report.json'))
+              if not valid or not all(len(v) == 1 for v in allowed.values()):
+                  raise RuntimeError('incomplete named suite evidence')
+              buckets = report[task]['tests_status']
+              receipt['official_resolution'] = get_resolution_status(buckets)
+              receipt['official_binary'] = int(report[task]['resolved'])
+              receipt['F2P'] = buckets['FAIL_TO_PASS']
+              receipt['P2P_counts'] = {k: len(v) for k, v in buckets['PASS_TO_PASS'].items()}
+              receipt['diagnostic_complete'] = True
+          except Exception as e:
+              receipt.update(diagnostic_complete=False, stage=stage, error_type=type(e).__name__)
+          finally:
+              out.write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n')
+              print('OFFICIAL_NOP_RECEIPT ' + json.dumps(receipt), flush=True)
+          if not receipt['diagnostic_complete']:
+              raise SystemExit(1)
+          PY_OFFICIAL
+      - name: Upload allowlisted independent receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: official-2131-nop-receipt
+          path: ${{ runner.temp }}/official-2131-receipt.json
+          if-no-files-found: error
+          retention-days: 30
