@@ -1,0 +1,321 @@
+name: Multimodal Harbor 0.30.0 frozen Grommet shard 03
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-grommet-shard-03.yml]
+permissions:
+  contents: read
+jobs:
+  multimodal-grommet-native:
+    name: Grommet ${{ matrix.id }} native controls
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        id: ["2124", "2695", "6227", "6239", "6296", "6307", "6350", "6438", "6600", "6722", "6749", "7025"]
+    timeout-minutes: 75
+    steps:
+      - name: Check out exact adapter commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: joe1chief/adapters
+          ref: c63660114b251c41822b71a299680c1f42689ff4
+          path: adapter-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Check out exact Harbor v0.30.0 commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: harbor-framework/harbor
+          ref: 90994b2f24c3f680e5e51fa583fbdd9ba691a480
+          path: harbor-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Grommet exact-adapter oracle and no-op
+        shell: bash
+        env:
+          FROZEN_CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE:?}"
+          export GROMMET_PRIVATE_DIR="$(mktemp -d "${RUNNER_TEMP:?}/grommet-frozen.XXXXXXXX")"
+          trap 'rm -rf -- "$GROMMET_PRIVATE_DIR"' EXIT
+          python3 - <<'PY'
+          import re,hashlib,json,os,pathlib,tomllib,platform,shutil,subprocess,time,urllib.request
+          P=pathlib.Path
+          start=time.monotonic();private=P(os.environ['GROMMET_PRIVATE_DIR'])
+          adapter='c63660114b251c41822b71a299680c1f42689ff4';harbor='90994b2f24c3f680e5e51fa583fbdd9ba691a480';source='8d3ed32f37af9ceb8b5778b92a0088384ed057d4'
+          allowlist={'2124': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-2124@sha256:b82ae4d721598700263daf33f387e48143293aed0fd3651e2f8eed53cf3ca0a6', 'config': 'sha256:836216167734801a5c46d908f8ac9e86ae49d45dca923cdd5b6995d7b07a7520', 'index': 'sha256:882c1c60db7ed3a3b23a0d1a5b413b22fc04c27b3a8b7b989c62410d446a5317', 'inputs': {'Dockerfile': 'b75e6c28e5744c8d36496523b65a193596342ef113b3a77f8536fa5198e7afd0', 'eval.sh': 'a483959fb2a3b5cf0cc86d3f45878679515d080f56889c81c7b9e51e7353a95b', 'gold.patch': 'c966fa07aee3f511930f970e39789811c4605464b5ad69907cda7e1f7c2f74ca', 'problem_assets/0-42769349-ee82f324-88ef-11e8-83b0-ed03f65cb146.png': '7fb1f29e6d96c1a5671e5c535d9cdd6185ad60617aeb98a0748d37a2778c42c8', 'problem_statement.md': '4eef32245ff8377b0affb82aa59c745dc1c89d083cfb8ff9905a57b7c4128163', 'task.yaml': 'c4079c62df4d34339aee8fa3e6794a601cd3f5640101d7c674119873f84283a7', 'test.patch': 'ca8578745e2c90f42e096a4fc067f56fea2183419a187d650b25311645a58cca', 'tests.json': '60f543117bad702eb2314f7a176fd3e727970f57b15260ccea834b7544fc7244'}, 'counts': {'FAIL_TO_PASS': 5, 'PASS_TO_PASS': 40}, 'files': 18, 'inventory': 'dad1bfe4509b5dd2e21b9c2538a2c4cc8261776257ebd13fbc271d16ab62303a', 'id': '2124', 'base_commit': 'abcb4f5fed26beab75096f5db131354bfd033bb5'}, '2695': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-2695@sha256:5864979e5f9d87baa191c35cc10ed2848c3faa6442cac522762a86d19df3d0db', 'config': 'sha256:7d60e37c97afa921ca956d0f66f7e5371b60eec2d43973c5c24d21e8828fae28', 'index': 'sha256:ba53ebca23afe3af7b2370cafd96887310a22a39364ed6c92389677035d438b2', 'inputs': {'Dockerfile': 'f318cd54229f1cc2b26c0d902c52c2659e4c1d4c6c54eaed30686084f107b64d', 'eval.sh': 'f9988cf75bfba4fe04caf81e53d3227f5c5798873eb6f90b1bb9efe66daa7343', 'gold.patch': '68f73d4160859a0266419734d39cb0b4d0d2681a3c76a223075f12499e251014', 'problem_assets/0-51508491-b6a57300-1df5-11e9-9d98-0583ae700f65.gif': 'b6e2ee92839eea046b6a438c510eb4bd9ed8adb2678eec0a0802be9084568dbe', 'problem_assets/codesandbox/index.html': 'cfd15b840424019d1c513df2fec4d801807491bc65bad881c039b691fea96d50', 'problem_assets/codesandbox/index.js': '78d5295ea326748c1130d8e1abb22515cdb687598d919a6c35c2646fb00a0b89', 'problem_assets/codesandbox/package.json': '7bf8c49e5e83aa88af99c867b9103e7a5fbbbc2faf72818792564e12ecb72e70', 'problem_statement.md': '0c520b097112db6b1b30a0a8117ea6f9980025a60cdbae40c61f424fea606ca2', 'task.yaml': '3585eb7cb23fa538f16b2fa8d762b750066874ced352a01c34d0f7fe0d0dc6e8', 'test.patch': '8a6e3e734af4d32192e6c02b846a555f1f88e41afcecb0d719b71a354320fac1', 'tests.json': '52744c6045ece54afeb45360a7de10c3abed7634212e4aadf71fea5eefea7550'}, 'counts': {'FAIL_TO_PASS': 3, 'PASS_TO_PASS': 46}, 'files': 24, 'inventory': 'c0510bac365077d22893c8d5974562a283c26a660977621e8c4846056375364a', 'id': '2695', 'base_commit': 'bcde5d660f50359d8e46e33dcfe3bbc8968471ef'}, '6227': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6227@sha256:88227f753f19e846897f59b943f173f462aa3bc04ac54a06c04e2882d2b63483', 'config': 'sha256:69bab8c8ae389e46eedd070a7b8004c0fd2b30688767fe3c3c11ca24447d9342', 'index': 'sha256:a48486a55976b782b3fce10d1b5206abb4d441da912725c62415672c9fb94a53', 'inputs': {'Dockerfile': 'b694e3dc1e601b28e8d53d0207d38488b74c66ffd86950bfa7a13569038ab017', 'eval.sh': '62eb37bf1c46222a5ee5c947743d52f66d3da06caef4c7a1a99c6976e64e5e9c', 'gold.patch': '62c85124c58ffb261d782d3d98d91cc9c59ba47aa740df283e05ec372f5cb1e7', 'problem_assets/0-172786398-9c749797-0f0f-479a-b3ae-3231630781b9.gif': '0388f2ea6dac0d4afddc89bacf45d3bd0aaa492baad2d462a1688069b1c92215', 'problem_assets/codesandbox/package.json': '230322c21065cd51a1d8379b7177cc0115d1f785e242ba3b8293cba75beccd55', 'problem_assets/codesandbox/public/index.html': 'fc162db1a67614b4ce8dc1223a570cd1f09707b7fbcec2ba5aae840594f3dc66', 'problem_assets/codesandbox/src/App.js': 'f6eabd1ce39cae41738a18b312c72fced9968f7065459d08ab62ab878c61f7a0', 'problem_assets/codesandbox/src/index.js': '9a7adde694a80f000bc007b70b507adc717686d48084a51757508462e4421009', 'problem_assets/codesandbox/src/styles.css': '75fbc4ae3bd60f6b6b46bfcab121ec9ac54fd5e2794bb462555b8e133b5815f0', 'problem_statement.md': 'cc5726263ef8cf49b5886c308a982b0870578a85c46fbeb9e20658d16c48a2e5', 'task.yaml': 'b5a1d9bd215792835a8ca128e4de8515098856c01355dc17351be53d06eed737', 'test.patch': '9d860cce95a68bebcc79da62f27e3200bead405c37c751f8c316478bb0e68255', 'tests.json': 'fa6fdc0f03dabfeea04f66bc2a4d166206e35d805fbfd7d8ea2ad120339f93e7'}, 'counts': {'FAIL_TO_PASS': 2, 'PASS_TO_PASS': 76}, 'files': 28, 'inventory': '9d90dbaed89329c38b31270ce499c347a4a72ad2dd5f1651757de5561e0e9204', 'id': '6227', 'base_commit': 'f8c7358c43895ac8bb10e91ada33a5356a3adedd'}, '6239': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6239@sha256:d5de6092505cf381e0db89b20b410bca385f1de0c6c0b49d83447fd6aa21ba3e', 'config': 'sha256:ec56a786937a793332f47d1a4a88a59472d487d461bb03cbe7f91a6befde48b9', 'index': 'sha256:776288f87590a58147dc0c35548006235d02bd2d7f721cdf9d571ae997e3bf30', 'inputs': {'Dockerfile': 'b6f9062cf06eab698bb8f632e4e86ff574d62f861276a639783100310a3f1eb6', 'eval.sh': 'c2db7616144a9c5c9e18d3c7fb8ae0b3b953f0dafb05c2f6f64f68632517ec88', 'gold.patch': '2b2b47506fd94fd8f3d2c3ed0c49ec48a3f7abef1090b53810b80649b4a2bade', 'hints.md': 'ffa8c10ce490b54564c05d4201e480916a2a54c264b3163d7976e9821beb5d89', 'problem_assets/0-179499480-259104aa-f21b-48a3-a9e1-103813598d5d.png': 'e661fadbe4e9dba1944e1938daf91b08b817b70fe7aee1ddd6ee05d63131d57b', 'problem_assets/1-179499857-ae0357a5-66ae-4a2a-b780-62065a3beb20.png': 'ac401b1d403bc12ff197ece7451b6dd3f3c88555cf23378eff1324c7b2254229', 'problem_statement.md': '0064ab15d069a0a25be669aeca22b22e0f7d1c8eddbc844fdcf3a0751f01d404', 'task.yaml': 'f0ac3c1bd56bb7740763876d008275d73cc46a2b33ab03220715ae13f9e1fe1b', 'test.patch': 'd5face4dc7ef26712ef9a57e3bc93e9d5eab2d1871e1dfd621f4064f4f76f21d', 'tests.json': 'eba223982b3c884f68bce80fbec8adf9c772851c32c5410afd4784079443bf2c'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 77}, 'files': 20, 'inventory': '0e0305aee96157c8595e8435a7bd09e4984234012b89c07940bccde354828e22', 'id': '6239', 'base_commit': 'b8b4ee56e9ef844b02388e2b2bd56b23064dc81d'}, '6296': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6296@sha256:675bdd9979e5d51f679b1a6752def5cc082bc54c95a89a207c6f00cbdff8d1c5', 'config': 'sha256:98e335b2e7435727330892e1205e1a46929b6123906cd13dc41be12afd95eefb', 'index': 'sha256:d74366e00027431ea3e74dd0dc6329eb4cdcebc6357b0d8e09e8d7d0a144be21', 'inputs': {'Dockerfile': 'b321bf3ab7884373b0c59799df78ae0723f76a646b3cca956204427e2353dafe', 'eval.sh': '03e7e92bceca82e20878dc4a048f6c19ffc407c1fe1f04a9919770586d1b2255', 'gold.patch': '0296aa236a15ea0170b2b3bfb13f105bfd1d98bb3a97bc036a6dd9f99cb0cb8c', 'problem_assets/0-186218845-832af27f-4045-4636-9cf4-b95cf6f6ec9d.png': 'b08e5a3db862b88e1fd468fce8ae75ac871f8a1ff9bd1e83f6cfc9e8fd40a15b', 'problem_statement.md': '38f783c4ff0d12152c6c1caff3a6c24013d75d5619864651479bfa6418ee4bf6', 'task.yaml': 'fef2b66e021c8d5f79f877014ed94ab7b33d84d1a975b5d6c82817770593afb3', 'test.patch': 'a647d0e8d27d3711c732c029b9dcc7aa9638168474eea4e5976f7b5c17f3f3f5', 'tests.json': '0f6351c24874912d9f67c173f641728790d88ffc13736d4fd709776e58a6808f'}, 'counts': {'FAIL_TO_PASS': 7, 'PASS_TO_PASS': 72}, 'files': 18, 'inventory': '8988620cb72cd8f85bbb821bd6e9d525727875f1cc1f451da684fdd9655320ea', 'id': '6296', 'base_commit': '6f22bbfb36884a0e3f24887e5c723e4eb72fb7b9'}, '6307': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6307@sha256:35d0bda125d34b1e3d94f8efdf999e50ca608adf96693ab9e9944a3f0c9808c1', 'config': 'sha256:e39760f5ae859f90f697c4a3467b53b953402623a02a3ab39217c6420e8a4527', 'index': 'sha256:bd9d6e2552c35fc442f6fb7fcf592b8b3f2ba05a58f22bf482baf9b93ad3ce5c', 'inputs': {'Dockerfile': '7e7d97ed4be0f9e72ddc5d269bd2aafb750e29865d297feb92da2575ce9320e5', 'eval.sh': '7d53ec9993dfa7178e4e04f2bce311c5ef7bf0ac8ca4c0847f440b876ef06ec4', 'gold.patch': 'fc0be4a50625b5d4f9fdde766730d9814ae402f8b81c8e3c6185af2fbf703862', 'hints.md': '6810d3c13ccc8f4c0d3436148419892363bce7e04d593f48698392e8a144e23a', 'problem_assets/0-184552506-15664064-8455-4cf7-8241-07318442cc40.png': '7ce91b103dd958ab518182b87d0be61b402d63b33d1a868f1d729806b9b26048', 'problem_assets/codesandbox/package.json': '0b0b4d7e289afb38e12c67a7e19728dd700990961378c48428827a4768387ab2', 'problem_assets/codesandbox/public/index.html': 'fc162db1a67614b4ce8dc1223a570cd1f09707b7fbcec2ba5aae840594f3dc66', 'problem_assets/codesandbox/src/App.js': '0366941fd47c66f35ad6e81fbd888cffca3af0c3626c2d12da58b7fb9a357505', 'problem_assets/codesandbox/src/index.js': 'a3ca74f64e3fe74a2a4d6facaae9d7ff23d727a34d479e11c51dfd3235417c34', 'problem_assets/codesandbox/src/styles.css': '75fbc4ae3bd60f6b6b46bfcab121ec9ac54fd5e2794bb462555b8e133b5815f0', 'problem_statement.md': '8e6c49ca84a08dae1974f50955c0e8bdfb500ac9d91a82429cdfebe0842441cc', 'task.yaml': '1a80eefb8ebacb6360d48d3a4b3f11a7c50dc43953521850304b0d9c58e8233f', 'test.patch': '214d9eb6df488661b44e3b54d98a1acff4d9c441a47ee0f7ebda363a03c71989', 'tests.json': '7288e5304930c7fa23913a775da76ad6ed31ed66feed99809144aac9496a8c94'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 77}, 'files': 28, 'inventory': '0bc247dd1cba724dac5e20c3ed54339284045657723210cb3c60a16cfef6344f', 'id': '6307', 'base_commit': '95a5e837390d8e8c057a5619b44761af7e44fad6'}, '6350': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6350@sha256:1df1728a185aec7ef2679edf22247055042fe20e9a131bb77045a7027ccd9f22', 'config': 'sha256:7e38c0824182212584e206cd0c61eae756cc6d21b8ede9b2c71b5563ad249dd8', 'index': 'sha256:dc161a945efccb264b337d9df562859e7cb0f5369cd46c741c3313e7f4316fed', 'inputs': {'Dockerfile': 'ec2c34ed84fb6b7584af6cdd611d391b3f6aaea3e2f52901e58358825bbfe995', 'eval.sh': 'e8f044130f0ae199a84ef9357794dd06f7eb28ccb117f3196ce4e13bdd70c25c', 'gold.patch': '8eb0890f216e555a5dc911a6dde26e7b4f8be316d738fb1dec017898f48e10f5', 'problem_assets/0-191571724-23014957-d580-4199-8da9-ba0dd932a8e7.png': '03eb69f6c2ce33176e80aab6c812aa061dff7ce8bff6acf9952330adf1944054', 'problem_assets/1-191571781-f0877cae-b198-49c5-be60-291aa0289d2b.png': 'e15b91a53c0247c40117428f8642939482076c156110f8870d4f7a78923a75b0', 'problem_assets/codesandbox/index.html': 'cfd15b840424019d1c513df2fec4d801807491bc65bad881c039b691fea96d50', 'problem_assets/codesandbox/index.js': '67059101ef8a84f64cca3bbda2ff6ce220460b3e86a7a4f178638615029b950d', 'problem_assets/codesandbox/package.json': '1e687a2545ae98abb13d7cc7f2ef156247d7f53badad4b828cb05f27432ed6c0', 'problem_statement.md': '61ce7a622ab2dfc98f1544d071bb0401cf648a677e419a6f18fa4721b80d004a', 'task.yaml': '6122b474e3168e19e5e0b1b28fae9deeb91f913fc762c41906bb5263dde1ba10', 'test.patch': '6f8c2fb576b5b3b81db2736abebe8dff6b9f204b6b337f8aff165041354a0df9', 'tests.json': 'fb0a7a8ba5e065190f94bdeb9a3a73819e7c9a022b2f99e275d767c03bc2c90a'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 78}, 'files': 26, 'inventory': '320991689b58dd9587081dec5e14527bc745e0f24e2f3db724c396be647b761d', 'id': '6350', 'base_commit': '7885dbb9b48ce646ba717c22d4887a3d788622b2'}, '6438': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6438@sha256:24edaf952a970eae3b1e3f71835cfac383cbbb96b7d4199d90772aba4c86dedf', 'config': 'sha256:3042716e368737d689cd905392f6a1dd8a5b630096f277b3af185023823b0569', 'index': 'sha256:b136a8a46f3b06f011a56ab9b0cc5b248ab5b0631472fa5631844aa8db20b5fb', 'inputs': {'Dockerfile': 'bc031cc44e574c1f7b227ad8d7cba63f65d49740c902e46823c44bbd93132520', 'eval.sh': '25aab09e0eacd4a3a4d602a92ddd20aef104b4fff360cb6b7f6d5ce4b5abc2ad', 'gold.patch': 'c68d0cc7d1212033fb34c4e037e33d6a2b5349b69e70751ec2ef3ad3381d87e7', 'hints.md': 'ee38cee2f2cf21d016ee539995875e3126e8119dcd3b867905679d7667491549', 'problem_assets/0-170762271-aaa5d146-b626-46f4-ac54-ea41438ebba3.png': 'c877ad12216f734e112b96ecd00c7efa4c2b27c848f5cf5b134763f32d11b22d', 'problem_statement.md': 'fc0894a7578b4effba63e3958a7df3b96829e2b080ed28ebbd866ccb7b3ee59e', 'task.yaml': '6389a8ffbb2876b360023d6eb0306325a975a4049bcba9fdd216638172cbc3a1', 'test.patch': 'f8602598cd26156b8fd4c45a81c405b6f45e82dd28c14eff7e7134983f876d55', 'tests.json': '55fd6aed15ae185f6d77cea9889e863d574e8948b792d0e7807567b25c668908'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 78}, 'files': 18, 'inventory': 'a58193e328591fdce898c89f3ece5b7b0eacacc886fcb4f1766541621a90efe0', 'id': '6438', 'base_commit': '129a24155febd00afcabbae4a522e38e4250187e'}, '6600': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6600@sha256:d6c7adacd611a7222947e6c298ace30e0b564981a49822b832b6ca9d17d7bf1c', 'config': 'sha256:5ab898d5d7a9dbeea5f697c4b354711eafce5df217b4b99ad50657f37c00319c', 'index': 'sha256:ee6f0a74b2f40a60422a3b235b7565c8ab2a33511d00621782a4a5f990b6734f', 'inputs': {'Dockerfile': '642b3f619a12c8a985181665aa478919387a64e4d91e7f9bc03b3201ee0a63db', 'eval.sh': 'a8ec61e82a731b5b4ab4cf7aeee4a395b7b3eeb2f209dcc4d929294c41d7633f', 'gold.patch': '2cf489fda85bb74636c427dfcf0748f2608a2c175958c708099b72e2498a01be', 'problem_assets/0-214194624-4aa9d356-8147-4e54-b80b-adcfaca2d046.png': 'f48783a8243dac5519385dbc18f89f1e0fad1a1c8d4afc6070ff150ea32943f6', 'problem_assets/1-214194768-12e83091-d46f-4cbc-83b7-b0f326d0e390.png': 'c313044d87e895932b082514866255fcbbb53d8de25b4920d28ea8485dea1b91', 'problem_statement.md': 'd09564af38e7cf802fa770d85cbcf49179129a721e7512fc4bb768c10269425f', 'task.yaml': '1e626a113f7730f6005ac24c413abc97619437b5c4336ec1238c7a691df97152', 'test.patch': '667f50463494bdf4b4fec47823dc10128b685cc75542fe0aada818b28368fa80', 'tests.json': '7eda08e4359f5f936ddf9a1e5f9fe1e62f35c4f6195ec0bb3b20ea52c704515a'}, 'counts': {'FAIL_TO_PASS': 2, 'PASS_TO_PASS': 92}, 'files': 20, 'inventory': '54fcaf16ef7717cbd4cd4492a894df08bd07463dd8a769706bf31a5ca7a202b6', 'id': '6600', 'base_commit': 'aaf8a69067010e1bb61428a409c7d8850872721d'}, '6722': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6722@sha256:6349a59e9dd52f1779a9384cbaa9e427e994b47c13c777dad359dd79cfe5229e', 'config': 'sha256:ed780e36c791f8415f7f11b8cea3a4548cf78e4877bb83eaa88049ac3dcfe892', 'index': 'sha256:43c9bc4604f17cd47dd758fefc0bbed7d671de6191d5aed98ea1dbe9e0ab2a10', 'inputs': {'Dockerfile': '1933bcff95478ac104a198f75047ad55ef2af45baa5d845105ddea1fba9df8e7', 'eval.sh': '1ad9b4294fb40ec5d6f4cb543c17ae4e3eaed33699554d5e11f7cc9e93127a33', 'gold.patch': '8f9ff02b144801ea5c1b153ffbf66678715e60e742987aeea4b75ee9bb95ba15', 'hints.md': '48a3fcd9a84ececcc1035b8b337b240cd3f7539662e986df8fc30d0fde9969d0', 'problem_assets/0-228739835-1090c01d-5ff2-4da0-a481-64fb9d9be17e.png': '9587c82e54ce5dd063581af191865d175bc95b257d72c26ad63e215a7a846a30', 'problem_statement.md': '2be33501d5c511e19c4cdd6ec8b9f987b2349af162a60c99ff1ff7d1b37d38fe', 'task.yaml': '4c033d199763a0fee9f4877df35a42b24729f46783a25720321f7a4ba4988d3d', 'test.patch': 'efde639dee1a4a402775cfacb190941fff91a38a50b70dfb61cd79bcb8c07c2f', 'tests.json': 'f1358e0c2d7bbb5dc3a572c977ded35858623768d128a0cd03c6eb90ea4d4edc'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 93}, 'files': 18, 'inventory': 'fe7af5aaa9aa6eb72d4d2faf248b18a8bba500c69749cab7e059dc76df73a43b', 'id': '6722', 'base_commit': 'e0aa27c0e767c53f3d14af3752f6347664327223'}, '6749': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-6749@sha256:1160e78574febb5488ce96476b0481e403ae92523a8036fd13f15612bc67eea1', 'config': 'sha256:f6994aeaf251cef7a5753e1ea2d37708fbe8d0b47659525893de5d70acda58c0', 'index': 'sha256:948cbe2883719fbcdaa935bb42e66079951bf91f6081c06793da737109fce279', 'inputs': {'Dockerfile': 'eace4f7e19711dfb1e494c861506fa452bca7d167dd397e2fe5f25bf4796cd8b', 'eval.sh': '486dae1f2eeecdbdd46047097bbb0c3715ecbd25c9383c89434b40be712495d8', 'gold.patch': '58898f7823cd470d52a8c2f53c5d0f9a3e65057d4e2223809bc5e5fbb217afbf', 'problem_assets/0-229930828-44bd4dbf-d733-4b24-8d51-81d61e9798a2.png': 'b556ecccca33da1cc51059fd1d70d0b8f23cdd281d727fa71dcbc50d6a069ae6', 'problem_assets/1-229931489-0d37675d-27a8-4278-90d4-6fdc856518d2.png': '29c85293582888c950ba09fe3ca6b9af19e6f76d507f66428c46a494761eb1d3', 'problem_assets/2-229931024-c1380156-2248-42cd-ac5d-bcf96c3a6977.png': '539fd7e0b19115ef691bb01a06baaa2677958a688bb472c65b53f53773278831', 'problem_statement.md': '0cb4ab61ad4fa1aaae45528e5b7e95e0cbbd07f9f40cf0d2a3a8678018e8ae11', 'task.yaml': '580baaae67172e729344982cf9bdb06d8ab3c57e5c2930143d8639e9fa626bc7', 'test.patch': '44f917b9bcff6b5a5ea551d4c26c2e7f0fd026d4a7609580bb3e9847df3d2b00', 'tests.json': '780678872d2d8fafbb9c902fdd1dadc217ed24cb92aae4f4d53bb1ab6e1f8f5a'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 92}, 'files': 22, 'inventory': '6cd12fe4534b422711a68473dc0531f8b01fb5f28c2b10874e8c43ed65d0c7cb', 'id': '6749', 'base_commit': 'f1ea50db8b8d9236c616f4114934f29acc21a0b7'}, '7025': {'image': 'swebench/sweb.eval.x86_64.grommet_1776_grommet-7025@sha256:dac1f80d586b8163afa83366a3650fc2babc1b037d6814ab7157781cd9f5861d', 'config': 'sha256:46d43dd47f47ecd34760abc1b710f1753669454bfa335bbb902320a8a79fa5bc', 'index': 'sha256:2f48a745c0f8d47d0b74833d1800ad5732515bbabeaa2f266d94d411cebd39db', 'inputs': {'Dockerfile': '06da97d842892cba5b8042d6227c04eaa06b8706996e395a4281986a205f1bac', 'eval.sh': '8b62e938fe46eaef6484bb0c8f096b661acf10998070d89ba75d1f5dedf75335', 'gold.patch': '638d64b3f9baa56a65213032f1f60552d95366da2da58d069ac36f3a351cd0b4', 'hints.md': 'bac213127441302a6b457bfe5fac3f2bf1b5fc4c8184df1c1f5602ae46343977', 'problem_assets/0-222529887-8376c322-3d45-4043-817a-95809e335197.png': '098d47d7bdc1d1a6c5cc70006b7d22ca974185b661839049c1ba47e2c693b1bc', 'problem_assets/1-222529928-c43da507-7baa-4f12-85a1-16474ead8df5.png': '9b51854537a91009b6f270297a43aeae6d86eef992845bb62d6e11e5089dbd29', 'problem_assets/2-222530191-ca13e16d-6d8c-4d4d-8b81-4c4fabf0211e.png': 'b97378a9cc3417a2bb33c81f3a0dd160baa095a76112f8fb3fdf8fc9fedc107e', 'problem_assets/3-222530437-1941e393-accb-4a1f-b217-350a31eb3165.png': 'bb13e41dcc0f74f6d80d76764d90d1625d8b6fe679c4b74d0235973f0bedea11', 'problem_statement.md': '162e93a350137c1ddb211c97854ab297b7e5a432edd15e44fe3db17094beb043', 'task.yaml': '3dd91cc292c11473f118aeb95b212aa0f3e7e42c086f38244da80dedf15dce4b', 'test.patch': 'a8ff663ca3f564c71b3041abb5e3ae11aa4e96268f8a033532cd6bfeb7aaee41', 'tests.json': 'f968d5f6f38d759b59f85d1b52a42261286f7f99cb075fa813319766ec3be3cf'}, 'counts': {'FAIL_TO_PASS': 1, 'PASS_TO_PASS': 92}, 'files': 24, 'inventory': 'f270cc555ee72a24b1a2ea2b49809dd0889c4039ae782e76b4ade6dad5b5e580', 'id': '7025', 'base_commit': '766c675c181beb055a2d3e002d4a6dd42b8f6a3b'}}
+          cases=[allowlist[os.environ["FROZEN_CASE_ID"]]]
+          summary={'adapter_commit':adapter,'harbor_commit':harbor,'task_source_commit':source,'model_calls':0,'scope':'Grommet frozen shard clean PR candidate oracle/nop only; no instrumentation in generated task; no model parity','attempts':[]}
+          stage='setup'
+          def execute(argv,timeout=120,cwd=None):
+              with (private/'setup.log').open('ab') as f:p=subprocess.run(argv,cwd=cwd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+              if p.returncode:raise RuntimeError('command_nonzero')
+          def manifest_evidence(folder):
+              source='/tmp/harbor-submission/model.patch'
+              expected='artifacts/tmp/harbor-submission/model.patch'
+              manifest=folder/'artifacts/manifest.json'
+              if manifest.is_symlink() or not manifest.is_file():return {'manifest':'missing_or_invalid'}
+              try:
+                  if manifest.stat().st_size>1048576:return {'manifest':'oversize'}
+                  rows=json.loads(manifest.read_bytes())
+                  if not isinstance(rows,list):return {'manifest':'invalid'}
+                  rows=[r for r in rows if isinstance(r,dict) and r.get('source')==source]
+                  if len(rows)!=1:return {'manifest':'valid','row':'missing' if not rows else 'duplicate'}
+                  r=rows[0]
+                  result={'manifest':'valid','row':'unique','status':r.get('status') if r.get('status') in ('ok','failed','empty','skipped') else 'other','type':r.get('type') if r.get('type') in ('file','directory') else 'other','expected_destination':r.get('destination')==expected}
+                  if not result['expected_destination']:return result
+                  p=folder/expected
+                  if not p.resolve().is_relative_to((folder/'artifacts').resolve()) or any(x.is_symlink() for x in (p,*p.parents) if x!=folder and x.is_relative_to(folder)):
+                      result['file']='symlink_or_outside';return result
+                  if not p.is_file():result['file']='missing_or_not_regular';return result
+                  size=p.stat().st_size;result.update(file='regular',bytes=size)
+                  if size<=4194304:result['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+                  return result
+              except (ValueError,OSError,TypeError,RuntimeError):
+                  return {'manifest':'unreadable'}
+          def error_category(info):
+              text=json.dumps(info).lower()
+              if any(x in text for x in ['pull access denied','failed to resolve source metadata','failed to resolve reference']):return 'image_resolution'
+              if 'no space left on device' in text:return 'disk_exhausted'
+              if 'timed out' in text or 'timeout' in text:return 'timeout'
+              if 'docker compose' in text and 'build' in text:return 'compose_build'
+              if 'docker compose' in text and 'up' in text:return 'compose_start'
+              return 'unclassified_infrastructure'
+          def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          def ids(kind):
+              cmd=['docker','ps','-aq'] if kind=='containers' else ['docker','image','ls','-q','--no-trunc']
+              return set(subprocess.check_output(cmd,text=True).split())
+          def cleanup_containers(before):
+              for cid in ids('containers')-before:subprocess.run(['docker','rm','-f',cid],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+          initial_disk=shutil.disk_usage('.').free
+          setup_ok=False
+          try:
+              assert platform.machine()=='x86_64' and shutil.disk_usage('.').free>9*1024**3
+              execute(['docker','compose','version'])
+              stage='verify_checkout_sha'
+              for repo_dir,expected in [('adapter-source',adapter),('harbor-source',harbor)]:
+                  observed=subprocess.check_output(['git','-C',repo_dir,'rev-parse','--verify','HEAD'],text=True).strip()
+                  if observed!=expected:raise RuntimeError('unexpected_checkout_commit')
+              summary['exact_checkouts_verified']=True
+              assert not subprocess.check_output(['git','-C','adapter-source','status','--porcelain']).strip()
+              stage='locked_dependencies';execute(['python3','-m','venv','bootstrap']);execute(['bootstrap/bin/pip','install','uv==0.13.9'],120)
+              execute([str(P('bootstrap/bin/uv').resolve()),'sync','--frozen','--no-dev','--python','3.12'],420,'harbor-source')
+              py=str(P('harbor-source/.venv/bin/python').resolve());cli=str(P('harbor-source/.venv/bin/harbor').resolve());summary['harbor_lock_sha256']=sha('harbor-source/uv.lock');assert summary['harbor_lock_sha256']=='e73b396e02ac01413d06be41bf619c283644da122c40b45bd1753504e77fe114';assert subprocess.check_output(['git','hash-object','uv.lock'],cwd='harbor-source',text=True).strip()=='5495e0c25d6f9059a7471284614cdebff1956838';setup_ok=True
+          except Exception as exc:summary['setup_error']={'stage':stage,'error_type':type(exc).__name__}
+          for case in cases:
+              n=case['id'];image=case['image'];case_ok=False;before_images=ids('images') if setup_ok else set()
+              case_summary={'task':n,'image':image,'source_sha256':case['inputs']};summary.setdefault('cases',[]).append(case_summary)
+              try:
+                  if not setup_ok:raise RuntimeError('setup_incomplete')
+                  if time.monotonic()-start>55*60:raise TimeoutError('budget')
+                  if shutil.disk_usage('.').free<7*1024**3:raise OSError('insufficient_disk')
+                  stage='public_inputs';td=P('task-source')/('grommet__grommet-'+n);td.mkdir(parents=True)
+                  for name,digest in case['inputs'].items():
+                      dest=td/name;dest.parent.mkdir(parents=True,exist_ok=True)
+                      url='https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/'+source+'/tasks/grommet__grommet-'+n+'/'+name
+                      with urllib.request.urlopen(url,timeout=40) as r:dest.write_bytes(r.read())
+                      assert sha(dest)==digest
+                  stage='generate_exact_adapter';env=dict(os.environ);env['PYTHONPATH']=str(P('adapter-source/src/swebench-multimodal/src').resolve())
+                  with (private/(n+'-generation.log')).open('wb') as f:subprocess.run([py,'-m','swebench_multimodal.main','--source-dir','task-source','--output-dir','generated','--task-ids','grommet__grommet-'+n],env=env,stdout=f,stderr=f,check=True,timeout=60)
+                  task=P('generated/grommet-grommet-'+n).resolve();assert task.is_dir()
+                  for generated,original in [('tests/eval.sh','eval.sh'),('solution/gold.patch','gold.patch'),('tests/test.patch','test.patch'),('tests/tests.json','tests.json')]:assert sha(task/generated)==case['inputs'][original]
+                  for public_asset in (f for f in case['inputs'] if f.startswith('problem_assets/')):
+                      assert sha(task/public_asset)==sha(task/'environment'/public_asset)==case['inputs'][public_asset]
+                  stage='verify_uninstrumented_generated_task'
+                  files=list(task.rglob('*'))
+                  stage='generated_inventory_has_no_symlinks'
+                  assert not any(p.is_symlink() for p in files)
+                  regular=sorted((p for p in files if p.is_file()),key=lambda p:p.relative_to(task).as_posix())
+                  inventory=''.join(sha(p)+'  ./'+p.relative_to(task).as_posix()+'\n' for p in regular)
+                  case_summary['generated_inventory_sha256']=hashlib.sha256(inventory.encode('utf-8')).hexdigest()
+                  case_summary['generated_regular_files']=len(regular)
+                  stage='generated_inventory_file_count'
+                  assert len(regular)==case['files']
+                  stage='generated_inventory_digest'
+                  assert case_summary['generated_inventory_sha256']==case['inventory']
+                  generated_hashes={rel:sha(task/rel) for rel in (
+                      'environment/Dockerfile','environment/snapshot-and-collect.sh','task.toml',
+                      'tests/test.sh','tests/apply_submission.py','tests/grade.py')}
+                  stage='generated_base_image_reference'
+                  assert (task/'environment/Dockerfile').read_text().splitlines()[0]=='FROM '+image.split('@',1)[0]+':latest'
+                  stage='original_task_yaml_digest'
+                  assert sha(td/'task.yaml')==case['inputs']['task.yaml']
+                  case_summary['clean_generated_file_sha256']=generated_hashes
+                  task_config=tomllib.loads((task/'task.toml').read_text())
+                  stage='generated_verifier_settings'
+                  assert task_config['verifier']['environment_mode']=='separate' and task_config['verifier']['network_mode']=='no-network'
+                  stage='generated_submission_artifact'
+                  assert task_config['artifacts']==['/tmp/harbor-submission/model.patch']
+                  case_summary['task_toml_sha256']=sha(task/'task.toml')
+                  stage='pull_fixed_image';execute(['docker','pull','--platform','linux/amd64',image],420)
+                  detail=json.loads(subprocess.check_output(['docker','image','inspect',image],text=True))[0];assert detail['Architecture']=='amd64' and detail['Os']=='linux' and detail['Id']==case['config'];case_summary['image_id']=detail['Id']
+                  base_layers=detail['RootFS']['Layers'];assert base_layers
+                  execute(['docker','tag',image,image.split('@',1)[0]+':latest'])
+                  case_summary['free_bytes_after_pull']=shutil.disk_usage('.').free
+                  case_ok=True
+              except Exception as exc:case_summary.update(status='case_preflight_blocked',stage=stage,error_type=type(exc).__name__)
+              for agent in ['oracle','nop']:
+                  attempt={'task':n,'agent':agent,'fresh_harbor_execution':False};summary['attempts'].append(attempt)
+                  if not case_ok:attempt['status']='not_run_case_preflight_blocked';continue
+                  if time.monotonic()-start>55*60:attempt['status']='not_run_job_budget';continue
+                  name='grommet'+n+'-'+agent;before=ids('containers');began=time.monotonic();events=None;ef=None
+                  folder=P('trials')/name
+                  attempt['log_recovery_accepted']=False
+                  try:
+                      ef=(private/(name+'-events.jsonl')).open('wb');events=subprocess.Popen(['docker','events','--format','{{json .}}'],stdout=ef,stderr=subprocess.DEVNULL)
+                      attempt['fresh_harbor_execution']=True
+                      # Keep only these ephemeral task containers for verifier evidence inspection.
+                      # Stock task config, egress helper and criteria remain unchanged.
+                      with (private/(name+'.log')).open('wb') as f:r=subprocess.run([cli,'trials','start','--path',str(task),'--env','docker','--agent',agent,'--trial-name',name,'--trials-dir',str(P('trials').resolve()),'--no-force-build','--no-delete','--environment-kwarg','keep_containers=true'],stdout=f,stderr=f,timeout=min(2000, max(1,int(start+56*60-time.monotonic()))))
+                      attempt['cli_exit']=r.returncode;folder=P('trials')/name
+                      if (folder/'result.json').is_file():
+                          result=json.loads((folder/'result.json').read_text());attempt['error_category']=error_category(result.get('exception_info')) if result.get('exception_info') else None;attempt['private_result_sha256']=sha(folder/'result.json');attempt['exception_type']=(result.get('exception_info') or {}).get('exception_type');attempt['harbor_rewards']=(result.get('verifier_result') or {}).get('rewards')
+                          report=folder/'verifier/report.json';reward=folder/'verifier/reward.txt'
+                          source_path='/tmp/harbor-submission/model.patch'
+                          manifest=folder/'artifacts/manifest.json'
+                          proof=folder/'verifier/submission.json'
+                          evidence_ok=False
+                          if manifest.is_file() and proof.is_file():
+                              entries=[e for e in json.loads(manifest.read_text()) if e['source']==source_path and e['status']=='ok' and e['type']=='file']
+                              if len(entries)==1:
+                                  actual=folder/entries[0]['destination']; assert actual.resolve().is_relative_to((folder/'artifacts').resolve())
+                                  attestation=json.loads(proof.read_text())
+                                  same=sha(actual)==attestation['submission_sha256']
+                                  empty=actual.stat().st_size==0
+                                  def patchid(p):
+                                      with p.open('rb') as stream:
+                                          out=subprocess.check_output(['git','patch-id','--stable'],stdin=stream,text=True).split()
+                                      return out[0] if len(out)==2 else None
+                                  expected_patch=(actual.is_file() and not empty and patchid(actual) is not None and patchid(actual)==patchid(task/'solution/gold.patch')) if agent=='oracle' else empty
+                                  evidence_ok=same and expected_patch and attestation['empty_submission']==empty and attestation['submission_bytes']==actual.stat().st_size and attestation['base_commit']==case['base_commit']
+                                  attempt['submission']={'manifest_ok':True,'sha256':sha(actual),'bytes':actual.stat().st_size,'expected_patch':expected_patch,'verifier_digest_matches':same,'accepted':evidence_ok}
+                          if report.is_file() and reward.is_file():
+                              q=json.loads(report.read_text());v=float(reward.read_text().strip());expected=1.0 if agent=='oracle' else 0.0
+                              attempt.update(reward=v,resolved=q.get('resolved'),valid_test_output=q.get('valid_test_output'),per_test=q.get('tests_status'))
+                              declared=json.loads((task/'tests/tests.json').read_text())
+                              f2p=q['tests_status']['FAIL_TO_PASS'];p2p=q['tests_status']['PASS_TO_PASS']
+                              f2p_ok=(f2p['success']==declared['FAIL_TO_PASS'] and not f2p['failure']) if agent=='oracle' else (f2p['failure']==declared['FAIL_TO_PASS'] and not f2p['success'])
+                              buckets_ok=f2p_ok and len(declared['FAIL_TO_PASS'])==case['counts']['FAIL_TO_PASS'] and p2p['success']==declared['PASS_TO_PASS'] and len(p2p['success'])==case['counts']['PASS_TO_PASS'] and not p2p['failure']
+                              attempt['status']='expected_semantic_result' if r.returncode==0 and evidence_ok and buckets_ok and v==expected and q.get('valid_test_output') and not result.get('exception_info') and (result.get('verifier_result') or {}).get('rewards',{}).get('reward')==expected else 'semantic_or_infrastructure_mismatch'
+                          else:attempt['status']='missing_exported_grading_evidence'
+                      else:attempt['status']='missing_harbor_result'
+                      output=folder/'verifier/test_output.log'
+                      if output.is_file() and output.stat().st_size>0:
+                          attempt['test_output_sha256']=sha(output);txt=output.read_text(errors='replace');attempt['dependency_resync_observed']='package.json changed by patch; re-syncing dependencies' in txt.splitlines()
+                          attempt['install_success_attested']=False
+                          attempt['package_fetch_error_signal']=bool(re.search(r'(?im)^error .*?(?:ENOTFOUND|EAI_AGAIN|ENETUNREACH|ECONNREFUSED|ECONNRESET|network connection)',txt))
+                  except subprocess.TimeoutExpired:attempt['status']='outer_diagnostic_budget_timeout'
+                  except Exception as exc:attempt.update(status='diagnostic_error',error_type=type(exc).__name__)
+                  finally:
+                      containers=[]
+                      baseline_probe_errors=0
+                      def copied_hash(container_id, source_path, name):
+                          target=private/name
+                          process=subprocess.run(['docker','cp',container_id+':'+source_path,str(target)],capture_output=True,text=True,timeout=15)
+                          if process.returncode==0 and target.is_file() and not target.is_symlink():return (sha(target),False)
+                          return (None,process.returncode!=0 and 'could not find the file' in process.stderr.lower())
+                      for cid in ids('containers')-before:
+                          d=json.loads(subprocess.check_output(['docker','inspect',cid],text=True))[0]
+                          labels=d['Config']['Labels'] or {}
+                          project=labels.get('com.docker.compose.project','')
+                          if labels.get('com.docker.compose.service')=='main' and project.startswith(name):
+                              hc=d['HostConfig']
+                              layers=json.loads(subprocess.check_output(['docker','image','inspect',d['Image']],text=True))[0]['RootFS']['Layers']
+                              derived_from_pin=layers[:len(base_layers)]==base_layers
+                              role='verifier' if '__verifier__' in project else 'agent'
+                              log_match={}
+                              if role=='verifier':
+                                  attempt['runtime_evidence_present']={}
+                                  for artifact in ('test_output.log','reward.txt','report.json','submission.json'):
+                                      exported=folder/'verifier'/artifact
+                                      digest,_=copied_hash(cid,'/logs/verifier/'+artifact,name+'-runtime-'+artifact)
+                                      attempt['runtime_evidence_present'][artifact]=digest is not None
+                                      log_match[artifact]=bool(digest and exported.is_file() and digest==sha(exported))
+                              control_hash,_=copied_hash(cid,'/testbed/package.json',name+'-'+role+'-control')
+                              probes={f:copied_hash(cid,'/tests/'+f,name+'-'+role+'-'+f) for f in ('test.sh','grade.py','tests.json','task_metadata.json')}
+                              if role=='agent':
+                                  correct_test_visibility=control_hash is not None and all(missing for _,missing in probes.values())
+                              else:
+                                  correct_test_visibility=all(digest==sha(task/'tests'/f) for f,(digest,_) in probes.items())
+                              treefile=private/(name+'-'+role+'-baseline.tree')
+                              try:
+                                  copied,_=copied_hash(cid,'/usr/local/share/harbor-image-baseline/baseline.tree',treefile.name)
+                                  if copied is None or treefile.stat().st_size!=41:
+                                      tree_id=None
+                                  else:
+                                      contents=treefile.read_bytes()
+                                      tree_id=contents[:-1].decode('ascii') if re.fullmatch(rb'[0-9a-f]{40}\n',contents) else None
+                                  if tree_id is None:baseline_probe_errors+=1
+                              except (OSError,subprocess.TimeoutExpired):
+                                  tree_id=None
+                                  baseline_probe_errors+=1
+                              containers.append({'baseline_tree':tree_id,'id_prefix':cid[:12],'role':role,'derived_from_pin':derived_from_pin,'image':d['Image'],'privileged':hc['Privileged'],'cap_add':hc['CapAdd'] or [],'host_network':hc['NetworkMode']=='host','tests_mount':any(m['Destination']=='/tests' for m in d['Mounts']),'verifier_log_mount':any(m['Destination']=='/logs/verifier' for m in d['Mounts']),'expected_test_file_visibility':correct_test_visibility,'verifier_log_matches':log_match,'runtime_logs_match_export':len(log_match)==4 and all(log_match.values())})
+                      attempt['submission_transport']=manifest_evidence(folder)
+                      attempt['containers']=containers
+                      observed_trees=[c['baseline_tree'] for c in containers]
+                      common_tree=observed_trees[0] if len(observed_trees)==2 and observed_trees[0] is not None and observed_trees[0]==observed_trees[1] else None
+                      attempt['baseline_tree']=common_tree
+                      # Successful clean submission attestation follows the fail-closed baseline verification in the hashed launcher.
+                      attempt['verifier_preapply_baseline_check_completed']=bool((attempt.get('submission') or {}).get('accepted'))
+                      attempt['baseline_match_accepted']=common_tree is not None and attempt['verifier_preapply_baseline_check_completed']
+                      attempt['baseline_probe_errors']=baseline_probe_errors
+                      attempt['scoring_semantics_accepted']=attempt.get('status')=='expected_semantic_result'
+                      separation=len(containers)==2 and {c['role'] for c in containers}=={'agent','verifier'} and len({c['id_prefix'] for c in containers})==2 and len({c['image'] for c in containers})==1 and all(c['derived_from_pin'] and not c['privileged'] and not c['cap_add'] and not c['host_network'] and c['expected_test_file_visibility'] for c in containers) and all(not c['tests_mount'] for c in containers if c['role']=='agent')
+                      attempt['log_recovery_accepted']=bool(attempt.get('test_output_sha256')) and any(c['role']=='verifier' and c['runtime_logs_match_export'] for c in containers)
+                      attempt['separation_accepted']=separation
+                      if events:
+                          events.terminate()
+                          try:events.wait(timeout=5)
+                          except subprocess.TimeoutExpired:events.kill()
+                      if ef:ef.close()
+                      ep=private/(name+'-events.jsonl');et=ep.read_text(errors='replace') if ep.exists() else ''
+                      def is_verifier_deny_event(line):
+                          try:event=json.loads(line)
+                          except ValueError:return False
+                          attributes=event.get('Actor',{}).get('Attributes',{})
+                          action=event.get('Action','')
+                          project=attributes.get('com.docker.compose.project','')
+                          container_name=attributes.get('name','')
+                          target=project or container_name
+                          return action.startswith('exec_create:') and 'deny-all' in action and target.startswith(name+'__verifier__')
+                      attempt['deny_all_exec_events']=sum('deny-all' in x and 'exec_create' in x for x in et.splitlines())
+                      attempt['verifier_deny_all_exec_events']=sum(is_verifier_deny_event(x) for x in et.splitlines())
+                      attempt['grading_accepted']=attempt.get('status')=='expected_semantic_result' and attempt['verifier_deny_all_exec_events']>0 and attempt['separation_accepted'] and attempt['log_recovery_accepted'] and attempt['baseline_match_accepted']
+                      checkpoint=P(os.environ['RUNNER_TEMP'])/('grommet-'+n+'-'+agent+'-checkpoint.json')
+                      checkpoint.write_text(json.dumps({'case':case_summary,'attempt':attempt,'adapter_commit':adapter,'harbor_commit':harbor,'task_source_commit':source,'run_id':int(os.environ['GITHUB_RUN_ID'])},indent=2,sort_keys=True)+'\n',encoding='utf-8')
+                      attempt['free_bytes_before_cleanup']=shutil.disk_usage('.').free;cleanup_containers(before);attempt['seconds']=round(time.monotonic()-began,2)
+              if setup_ok:
+                  for iid in ids('images')-before_images:subprocess.run(['docker','image','rm','-f',iid],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=25)
+          summary['seconds']=round(time.monotonic()-start,2)
+          assert len(summary['attempts'])==2
+          summary['all_required_grades_accepted']=all(x.get('grading_accepted',False) for x in summary['attempts'])
+          summary['all_required_scoring_semantics_accepted']=all(x.get('scoring_semantics_accepted',False) for x in summary['attempts'])
+          tested_trees=[x.get('baseline_tree') for x in summary['attempts']]
+          summary['both_arms_same_frozen_baseline']=len(tested_trees)==2 and tested_trees[0] is not None and tested_trees[0]==tested_trees[1]
+          summary['diagnostic_accepted']=summary['all_required_grades_accepted'] and summary['both_arms_same_frozen_baseline']
+          summary['failure_marker']=None if summary['diagnostic_accepted'] else 'DIAGNOSTIC_NOT_ACCEPTED'
+          summary['planned_arms']=[{'task_id':'grommet__grommet-'+cases[0]['id'],'agent':a,'expected_reward':v} for a,v in [('oracle',1.0),('nop',0.0)]]
+          summary['initial_runner_free_bytes']=initial_disk
+          summary['final_runner_free_bytes']=shutil.disk_usage('.').free
+          summary['run_id']=int(os.environ['GITHUB_RUN_ID'])
+          summary['run_attempt']=int(os.environ['GITHUB_RUN_ATTEMPT'])
+          summary['proof_scope']='Sanitized scores, per-test outcomes, and digests; not a raw regrading bundle.'
+          receipt=P(os.environ['RUNNER_TEMP'])/('grommet-'+cases[0]['id']+'-receipt.json')
+          receipt.write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+          print('SANITIZED_SUMMARY '+json.dumps(summary),flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('## Grommet frozen shard exact-adapter Harbor diagnostic\nOnly sanitized outcomes; raw logs ephemeral. Not full480 or model parity.\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+          if not summary['diagnostic_accepted']:raise SystemExit(1)
+          PY
+      - name: Upload allowlisted scoring receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: grommet-${{ matrix.id }}-harbor-v030-receipt
+          path: ${{ runner.temp }}/grommet-${{ matrix.id }}-*.json
+          if-no-files-found: error
+          retention-days: 30
