@@ -1,0 +1,95 @@
+name: Multimodal Harbor 0.30.0 Lighthouse source inventory 12
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-lighthouse-inventory-12.yml]
+permissions:
+  contents: read
+jobs:
+  multimodal-lighthouse-native:
+    name: Lighthouse ${{ matrix.id }} source inventory
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        id: ["4301","6922","7356","9451","12970"]
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact adapter commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: joe1chief/adapters
+          ref: c63660114b251c41822b71a299680c1f42689ff4
+          path: adapter-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Check out exact Harbor v0.30.0 commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: harbor-framework/harbor
+          ref: 90994b2f24c3f680e5e51fa583fbdd9ba691a480
+          path: harbor-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Lighthouse exact-source and image inventory only
+        shell: bash
+        env:
+          FROZEN_CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE:?}"
+          export LIGHTHOUSE_PRIVATE_DIR="$(mktemp -d "${RUNNER_TEMP:?}/lighthouse-frozen.XXXXXXXX")"
+          trap 'rm -rf -- "$LIGHTHOUSE_PRIVATE_DIR"' EXIT
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,platform,subprocess,urllib.request,urllib.parse
+          P=pathlib.Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          source='8d3ed32f37af9ceb8b5778b92a0088384ed057d4'; adapter='c63660114b251c41822b71a299680c1f42689ff4'; harbor='90994b2f24c3f680e5e51fa583fbdd9ba691a480'
+          expected={"4301":{"Dockerfile":{"sha":"ae5ff7e7b4e26978874e16f054b823e469be1304","size":4394},"eval.sh":{"sha":"66a9e887b0200861515e77c6a58597b2c988659d","size":2849},"gold.patch":{"sha":"c6d15e9da2a92c21c7a06fbd786ea72efe8e00ea","size":2966},"hints.md":{"sha":"6d9d586ed9aa8689c8ac01fe206c5463b419fe4c","size":323},"problem_assets/0-35088265-8d28147c-fc33-11e7-911a-e15c23da907c.png":{"sha":"d7245d7399150ec32a91a1e733e4cacd882f06e1","size":123644},"problem_assets/1-35087838-e007231a-fc31-11e7-8b8c-0c8662d5f866.png":{"sha":"37cf9b26738de857a841ed453967fd79e4c7c67a","size":57472},"problem_assets/2-35088241-757c7066-fc33-11e7-8769-c9ca75a46c0b.png":{"sha":"adb9cee5e84a4dfb12915c9f39bced5c430aec90","size":61158},"problem_assets/3-35087900-0b56126a-fc32-11e7-97aa-3dc449b0f76c.png":{"sha":"e072c019f236f15bbf267abbb60dbd3f2024d7fd","size":73408},"problem_statement.md":{"sha":"25c4678d134395415484acfddfc72cd111ca4464","size":1627},"task.yaml":{"sha":"052777ca3ae4d8e3d5f749d92e51017e4002dfd5","size":836},"test.patch":{"sha":"b708ca9b5b5e1aa2eec70daf3d111148d26ad7e6","size":1806},"tests.json":{"sha":"c9b52fe9f2f35618743c9e15133264340337fb19","size":368}},"6922":{"Dockerfile":{"sha":"32b376c210178b2e24a078249757c34cdcd25c57","size":4377},"eval.sh":{"sha":"55f187051319a5ae19d03e65205fffdc5f315c27","size":6658},"gold.patch":{"sha":"a6f4bed0dcb59e89a4cf46ed95359b7349d03d2d","size":4183},"hints.md":{"sha":"9c554c074f057536d114b0d6f80009de84f2d2e8","size":1956},"problem_assets/0-47135703-12df8f00-d2fd-11e8-94ee-03033f7b9b48.png":{"sha":"b9b14ae88fad4770bc22de5f8606843889e5f7cc","size":204217},"problem_statement.md":{"sha":"3df64cb0292c5ec503c835fa99e885362d330482","size":752},"task.yaml":{"sha":"ac3cd1324f8adbf4d181e6f288be8a4909fdbe2a","size":531},"test.patch":{"sha":"6e8b31b1ae64e8c8f095cc0f1eb568db17c395f2","size":5288},"tests.json":{"sha":"45370196b8a544f7d426b7f83a96a9ec24e82fb5","size":99}},"7356":{"Dockerfile":{"sha":"692169c1b0e9efa71fb88123612ee7740c7150a2","size":4377},"eval.sh":{"sha":"ffb22be0f6b395156be3027ee6d5bfe43910dda9","size":6089},"gold.patch":{"sha":"d243f92acdba3a02dfd59134344a2e621fbd5f38","size":5908},"hints.md":{"sha":"0b660becfd1ee84ba41d2f0ae0a3c1cb8b25c4d5","size":405},"problem_assets/0-52369611-efecfe00-2a05-11e9-88d0-e933dbf287d4.png":{"sha":"48982f8df6004e574f8b9dd202f3b1566ec3b947","size":119252},"problem_assets/1-52369878-7a356200-2a06-11e9-8f0f-fbbb36cc77b1.png":{"sha":"18ab93a73e9002e33997f53dba1c6c2f006f03bc","size":369983},"problem_assets/2-52370326-735b1f00-2a07-11e9-8ac6-96f34e1da705.png":{"sha":"ed34d017d0ccf2e05522a17a655294cda7cb7c47","size":391053},"problem_statement.md":{"sha":"b75e0068fb12c57ee8c27120ed1d47f6da9569fa","size":1709},"task.yaml":{"sha":"fc380c1c4e5e3c4e83c423c507fecb9746fea211","size":734},"test.patch":{"sha":"5e11f46ecfce2e91fef077a88da6d28f7ddbd764","size":4745},"tests.json":{"sha":"45370196b8a544f7d426b7f83a96a9ec24e82fb5","size":99}},"9451":{"Dockerfile":{"sha":"2195a5d6acfbd055e5350cb92b22ef095e17adb1","size":4377},"eval.sh":{"sha":"26d1c706b5364140a433d89d8cf4039b0cdf16ac","size":13449},"gold.patch":{"sha":"d62d8241ca03d4e18dad447e4ccde47d3c9348a5","size":4049},"hints.md":{"sha":"5d2872a17c9b5f9e618f6ddb5e370cefd51dacf9","size":280},"problem_assets/0-61826719-a1eb7b80-ae28-11e9-88c7-6145188e8763.png":{"sha":"02f01566c8cb7335991cce212633debcd7f13aec","size":51037},"problem_statement.md":{"sha":"5b9e2014fb03ce01d6423aef5e30aac67195f8a4","size":1090},"task.yaml":{"sha":"e5fe2486f7962fccc21b3803d8d14e9fdc16c0ad","size":532},"test.patch":{"sha":"16af55c2e52b233aa3730b4b0cf6a0ae7143ec24","size":12426},"tests.json":{"sha":"06436816249cbd3ad8e07ad9ea93022ca6a77a6c","size":112}},"12970":{"Dockerfile":{"sha":"f65e6e65e6ca0091b5619397f59c0a476a24208b","size":4377},"eval.sh":{"sha":"479cfa32406825f4e3f64146bceacb0542de2628","size":7068},"gold.patch":{"sha":"dcd1551e70bb090891b1b0d3696ca4454afb3175","size":1694},"hints.md":{"sha":"e2bee4f22725134ab10fd64054b9a9fff0914760","size":351},"problem_assets/0-129445134-3bb7aa81-4507-4110-a505-8fcaa2ad36d4.png":{"sha":"ff9eb259f8a7d95487f6607b867af85ee7e980ae","size":132147},"problem_statement.md":{"sha":"a622bc396bdd3021b6942c4c7a8da6a1b8580db6","size":1184},"task.yaml":{"sha":"aaca2d84e528e7cc1d401d90972b0a8a347c576a","size":535},"test.patch":{"sha":"8cfc9669684ae426f2620547e80745695e10ec6f","size":5286},"tests.json":{"sha":"2b20d01d258cfce23916a0a929ba6fd31a1819bb","size":363}}}
+          n=os.environ['FROZEN_CASE_ID']; files=expected[n]
+          def read(url,headers={}):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as r:return r.read(),r.headers
+          assert platform.machine()=='x86_64'
+          for folder,commit in [('adapter-source',adapter),('harbor-source',harbor)]:
+              assert subprocess.check_output(['git','-C',folder,'rev-parse','--verify','HEAD'],text=True).strip()==commit
+          assert sha(P('harbor-source/uv.lock').read_bytes())=='e73b396e02ac01413d06be41bf619c283644da122c40b45bd1753504e77fe114'
+          # Collect public pinned source bytes; never execute task/test scripts here.
+          d=P('task-source')/('GoogleChrome__lighthouse-'+n);d.mkdir(parents=True)
+          inputs={}
+          for name,v in sorted(files.items()):
+              path=d/name;path.parent.mkdir(parents=True,exist_ok=True)
+              b,_=read('https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/'+source+'/tasks/GoogleChrome__lighthouse-'+n+'/'+name)
+              assert len(b)==v['size'] and hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()==v['sha']
+              path.write_bytes(b);inputs[name]=sha(b)
+          # Generate identical Harbor task from frozen adapter; no scorer or container runs.
+          subprocess.run(['python3','-m','venv','bootstrap'],check=True,timeout=60)
+          subprocess.run(['bootstrap/bin/pip','install','uv==0.13.9'],check=True,timeout=120)
+          subprocess.run([str(P('bootstrap/bin/uv').resolve()),'sync','--frozen','--no-dev','--python','3.12'],cwd='harbor-source',check=True,timeout=420)
+          py=str(P('harbor-source/.venv/bin/python').resolve())
+          y=json.loads((d/'tests.json').read_bytes())
+          meta=subprocess.check_output([py,'-c','import yaml,json,sys;print(json.dumps(yaml.safe_load(open(sys.argv[1])),default=str))',str(d/'task.yaml')],text=True)
+          m=json.loads(meta);assert m['split']=='test' and m['eval_type']=='pass_and_fail' and m['log_parser']=='parse_log_lighthouse'
+          env=dict(os.environ);env['PYTHONPATH']=str(P('adapter-source/src/swebench-multimodal/src').resolve())
+          subprocess.run([py,'-m','swebench_multimodal.main','--source-dir','task-source','--output-dir','generated','--task-ids','GoogleChrome__lighthouse-'+n],env=env,check=True,timeout=60)
+          task=P('generated/googlechrome-lighthouse-'+n);regular=sorted((p for p in task.rglob('*') if p.is_file()),key=lambda p:p.relative_to(task).as_posix());assert regular and not any(p.is_symlink() for p in task.rglob('*'))
+          for generated,original in [('tests/eval.sh','eval.sh'),('solution/gold.patch','gold.patch'),('tests/test.patch','test.patch'),('tests/tests.json','tests.json')]:assert sha((task/generated).read_bytes())==inputs[original]
+          for name in files:
+              if name.startswith('problem_assets/'):assert sha((task/name).read_bytes())==sha((task/'environment'/name).read_bytes())==inputs[name]
+          inventory=sha(''.join(sha(p.read_bytes())+'  ./'+p.relative_to(task).as_posix()+'\n' for p in regular).encode())
+          repo='swebench/sweb.eval.x86_64.googlechrome_1776_lighthouse-'+n
+          token=json.loads(read('https://auth.docker.io/token?'+urllib.parse.urlencode(dict(service='registry.docker.io',scope='repository:'+repo+':pull')))[0])['token']
+          headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'}
+          host='https://registry-1.docker.io/v2/'+repo+'/'
+          def manifest(ref):
+              b,h=read(host+'manifests/'+ref,headers);dg='sha256:'+sha(b);assert h.get('Docker-Content-Digest')==dg and (ref=='latest' or ref==dg);return json.loads(b),dg
+          doc,index=manifest('latest');digest=index
+          if 'manifests' in doc:
+              ds=[x['digest'] for x in doc['manifests'] if x.get('platform',{}).get('os')=='linux' and x['platform'].get('architecture')=='amd64'];assert len(ds)==1
+              doc,digest=manifest(ds[0])
+          config=doc['config']['digest'];b,_=read(host+'blobs/'+config,headers);assert config=='sha256:'+sha(b);v=json.loads(b);assert (v['os'],v['architecture'])==('linux','amd64')
+          result={'id':n,'image':repo+'@'+digest,'config':config,'index':index,'inputs':inputs,'counts':{k:len(v) for k,v in y.items()},'files':len(regular),'inventory':inventory,'base_commit':m['base_commit']}
+          print('SANITIZED_INVENTORY '+json.dumps(result,sort_keys=True))
+          PY
