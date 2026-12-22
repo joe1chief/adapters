@@ -1,0 +1,58 @@
+name: ESLint original image dependency inventory
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-eslint-dependency-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ["9348", "9436"]
+    steps:
+      - name: Inspect pinned image and official npm package metadata
+        env:
+          CASE_ID: ${{ matrix.id }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,io,json,os,re,subprocess,tarfile,urllib.request
+          allowlist={"9348":{"image":"swebench/sweb.eval.x86_64.eslint_1776_eslint-9348@sha256:1e0dfcf0d2a4ec1ed426056cc9b710706f8a89888226d7b3a4d2a79e56fa1a44","config":"sha256:c2faf8cf30632cdc4fd4a42b83ab9c85663cded364ee27dceddb4a8ec529cc7e","base":"a7668c2d4f2fee29035f88c914fded47df5ff10f"},"9436":{"image":"swebench/sweb.eval.x86_64.eslint_1776_eslint-9436@sha256:d346e0bc18383d23aaf9b2a052f6c8a09315e8416d6bc437d9ffa9b3d643444f","config":"sha256:acfd2fc4ae251f26c458e4f9c41bad1acb891bc23efa9e8d49ea852d755b7a77","base":"ecac0fd51a40305a3d57a1d6ed5ad9509d64f231"}}
+          i=os.environ['CASE_ID'];a=allowlist[i]
+          def out(argv,timeout=120):
+              p=subprocess.run(argv,capture_output=True,text=True,timeout=timeout,check=True)
+              return p.stdout
+          out(['docker','pull','--platform','linux/amd64',a['image']],600)
+          im=json.loads(out(['docker','image','inspect',a['image']]))[0]
+          assert im['Id']==a['config'] and a['image'] in im['RepoDigests'] and im['Architecture']=='amd64' and im['Os']=='linux'
+          run=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--entrypoint','/bin/bash',a['image'],'-c']
+          assert out(run+['git -c safe.directory=/testbed -C /testbed rev-parse HEAD']).strip()==a['base']
+          installed=[]
+          for path in ['/testbed/node_modules/eslump','/testbed/node_modules/eslump/node_modules/shift-codegen','/testbed/node_modules/shift-codegen']:
+              p=subprocess.run(run+['test -f '+path+'/package.json && cat '+path+'/package.json'],capture_output=True,text=True,timeout=60)
+              if p.returncode:continue
+              v=json.loads(p.stdout)
+              assert v['name'] in ['eslump','shift-codegen'] and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v['version'])
+              files=out(run+['find '+path+' -maxdepth 3 -type f -name "*token*stream*" -printf "%P\\n"']).splitlines()
+              installed.append({'path':path,'name':v['name'],'version':v['version'],'declared_shift_codegen':v.get('dependencies',{}).get('shift-codegen'),'token_stream_paths':sorted(files),'manifest_sha256':hashlib.sha256(p.stdout.encode()).hexdigest()})
+          versions={'5.0.4'}|{x['version'] for x in installed if x['name']=='shift-codegen'}
+          registry=[]
+          for version in sorted(versions):
+              url='https://registry.npmjs.org/shift-codegen/'+version
+              with urllib.request.urlopen(url,timeout=45) as f:meta=json.load(f)
+              assert meta['name']=='shift-codegen' and meta['version']==version
+              tarurl=meta['dist']['tarball'];assert tarurl=='https://registry.npmjs.org/shift-codegen/-/shift-codegen-'+version+'.tgz'
+              with urllib.request.urlopen(tarurl,timeout=45) as f:blob=f.read(10*1024*1024+1)
+              assert len(blob)<=10*1024*1024 and hashlib.sha1(blob).hexdigest()==meta['dist']['shasum']
+              integrity=meta['dist'].get('integrity')
+              if integrity:
+                  alg,digest=integrity.split('-',1);assert alg in ['sha512','sha1'] and base64.b64encode(hashlib.new(alg,blob).digest()).decode()==digest
+              with tarfile.open(fileobj=io.BytesIO(blob),mode='r:gz') as t:
+                  paths=[m.name for m in t.getmembers() if m.isfile() and 'token_stream' in m.name]
+              registry.append({'version':version,'sha256':hashlib.sha256(blob).hexdigest(),'registry_integrity':integrity,'token_stream_paths':paths})
+          print('DEPENDENCY_PREFLIGHT_SUMMARY '+json.dumps({'task':i,'scope':'read_only_no_tests_no_scores','image':a['image'],'config':a['config'],'base':a['base'],'installed':installed,'official_registry_packages':registry},sort_keys=True))
+          PY
