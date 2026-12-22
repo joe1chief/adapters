@@ -1,0 +1,399 @@
+name: Multimodal Harbor 0.30.0 frozen Scratch GUI exact target registration proof
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-scratch-gui-3342-registration-proof.yml]
+permissions:
+  contents: read
+jobs:
+  multimodal-lighthouse-native:
+    name: Scratch GUI ${{ matrix.id }} native controls
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        id: ["3342"]
+    timeout-minutes: 75
+    steps:
+      - name: Check out exact adapter commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: joe1chief/adapters
+          ref: c63660114b251c41822b71a299680c1f42689ff4
+          path: adapter-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Check out exact Harbor v0.30.0 commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: harbor-framework/harbor
+          ref: 90994b2f24c3f680e5e51fa583fbdd9ba691a480
+          path: harbor-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Scratch GUI exact-adapter oracle and no-op
+        shell: bash
+        env:
+          FROZEN_CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE:?}"
+          export GROMMET_PRIVATE_DIR="$(mktemp -d "${RUNNER_TEMP:?}/scratch-gui-frozen.XXXXXXXX")"
+          trap 'rm -rf -- "$GROMMET_PRIVATE_DIR"' EXIT
+          python3 - <<'PY'
+          import re,hashlib,json,os,pathlib,tomllib,platform,shutil,subprocess,time,urllib.request
+          P=pathlib.Path
+          start=time.monotonic();private=P(os.environ['GROMMET_PRIVATE_DIR'])
+          adapter='c63660114b251c41822b71a299680c1f42689ff4';harbor='90994b2f24c3f680e5e51fa583fbdd9ba691a480';source='8d3ed32f37af9ceb8b5778b92a0088384ed057d4'
+          allowlist={"3342":{"base_commit":"a9f1e2ee3ba5e8564066102d3827bd3f1be13f15","config":"sha256:ac8696e10ea1b5ab605503aedf2cb52a71c5234f1f552c3d61f9d46c333cdc3f","counts":{"FAIL_TO_PASS":1,"PASS_TO_PASS":0},"files":28,"id":"3342","image":"swebench/sweb.eval.x86_64.scratchfoundation_1776_scratch-gui-3342@sha256:ab525ff41bcdee7712e65b87e533f5b645514f8296142cc9f5ba2966a8025a77","index":"sha256:5a4fba1ef4a040d967605088f036b8e531784a07d313732c1d529dc2b48754f1","inputs":{"Dockerfile":"8d5ee33beba42343a0bee9a2a78ed49ebe48d36a979e580d5037616f040471e6","eval.sh":"766fa9d94cf81ae5875384a4f487769b6f639cc42e768283ae7bd32f5336dd8d","gold.patch":"59c9c6c4d3f3bb7ae5712523599fdf7d092d7ca1d0efe1911e86a340a0aa7b2f","problem_assets/0-43903225-f375c00a-9bb9-11e8-82dc-791bd7f69589.png":"f0978c8c5b762251832f3e3102a7467ea6e8160141f0dbded1cd75e885f21c39","problem_assets/1-43903229-f62d9872-9bb9-11e8-9aba-8451f78296dd.png":"7bbf431ba3baaff85de86b67d47d7b4faef06afc52c8d1560aa70cdc59f65b21","problem_assets/2-43903232-f8b14dfa-9bb9-11e8-83d4-500f64b6959b.png":"692f52479d51537bf2eb6a41bf4fa2e4b7b20ba9385f10fdcee750b3f850c5d0","problem_assets/3-43903038-874a49d2-9bb9-11e8-9bee-8b0ce095b94e.png":"3caf29d276741f8564e3365201004a2c36949df2b8ced8dd18a6a6243adf8dc6","problem_assets/4-43903036-84fee502-9bb9-11e8-8940-0d2240fc472a.png":"ae209232b402f11a447ab6a0f490c0427b399f17a892b90f3c41a8dc0ce662fe","problem_assets/5-43903035-834dc214-9bb9-11e8-95ae-0d777a4ba365.png":"07469d472a9d927026761091678d8d791dee5d0a68052ac9f85f0cbc0042c8f6","problem_statement.md":"2d8c7d5f265ee12d057806cdd166cf6d6d84dd6755e8bc6a4bcfd43b43c4a0cb","task.yaml":"d0d9c1f2d73f2cc31e87c8b2f4f7ea3a422aa4de7198d7e390c95d94ada2dbdd","test.patch":"c0388b58adbd3f3087d076b690409ecae0bb4819ffda948a34b8d658c58de0af","tests.json":"6ae588f15e97b99c7e2b34aa272f3510e12b85233f1838bbe1a0d2e9676488e1"},"inventory":"e30efa2346aa5298a2b2a48ba5cdf63eb9e96d26dc1f9cd7d6cbcdbf4dc9e1ae"}}
+          cases=[allowlist[os.environ["FROZEN_CASE_ID"]]]
+          summary={'adapter_commit':adapter,'harbor_commit':harbor,'task_source_commit':source,'model_calls':0,'scope':'Scratch GUI frozen shard clean PR candidate oracle/nop only; no instrumentation in generated task; no model parity','attempts':[]}
+          stage='setup'
+          def execute(argv,timeout=120,cwd=None):
+              with (private/'setup.log').open('ab') as f:p=subprocess.run(argv,cwd=cwd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+              if p.returncode:raise RuntimeError('command_nonzero')
+          def manifest_evidence(folder):
+              source='/tmp/harbor-submission/model.patch'
+              expected='artifacts/tmp/harbor-submission/model.patch'
+              manifest=folder/'artifacts/manifest.json'
+              if manifest.is_symlink() or not manifest.is_file():return {'manifest':'missing_or_invalid'}
+              try:
+                  if manifest.stat().st_size>1048576:return {'manifest':'oversize'}
+                  rows=json.loads(manifest.read_bytes())
+                  if not isinstance(rows,list):return {'manifest':'invalid'}
+                  rows=[r for r in rows if isinstance(r,dict) and r.get('source')==source]
+                  if len(rows)!=1:return {'manifest':'valid','row':'missing' if not rows else 'duplicate'}
+                  r=rows[0]
+                  result={'manifest':'valid','row':'unique','status':r.get('status') if r.get('status') in ('ok','failed','empty','skipped') else 'other','type':r.get('type') if r.get('type') in ('file','directory') else 'other','expected_destination':r.get('destination')==expected}
+                  if not result['expected_destination']:return result
+                  p=folder/expected
+                  if not p.resolve().is_relative_to((folder/'artifacts').resolve()) or any(x.is_symlink() for x in (p,*p.parents) if x!=folder and x.is_relative_to(folder)):
+                      result['file']='symlink_or_outside';return result
+                  if not p.is_file():result['file']='missing_or_not_regular';return result
+                  size=p.stat().st_size;result.update(file='regular',bytes=size)
+                  if size<=4194304:result['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+                  return result
+              except (ValueError,OSError,TypeError,RuntimeError):
+                  return {'manifest':'unreadable'}
+          def error_category(info):
+              text=json.dumps(info).lower()
+              if any(x in text for x in ['pull access denied','failed to resolve source metadata','failed to resolve reference']):return 'image_resolution'
+              if 'no space left on device' in text:return 'disk_exhausted'
+              if 'timed out' in text or 'timeout' in text:return 'timeout'
+              if 'docker compose' in text and 'build' in text:return 'compose_build'
+              if 'docker compose' in text and 'up' in text:return 'compose_start'
+              return 'unclassified_infrastructure'
+          def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          def ids(kind):
+              cmd=['docker','ps','-aq'] if kind=='containers' else ['docker','image','ls','-q','--no-trunc']
+              return set(subprocess.check_output(cmd,text=True).split())
+          def cleanup_containers(before):
+              for cid in ids('containers')-before:subprocess.run(['docker','rm','-f',cid],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+          initial_disk=shutil.disk_usage('.').free
+          setup_ok=False
+          try:
+              assert platform.machine()=='x86_64' and shutil.disk_usage('.').free>9*1024**3
+              execute(['docker','compose','version'])
+              stage='verify_checkout_sha'
+              for repo_dir,expected in [('adapter-source',adapter),('harbor-source',harbor)]:
+                  observed=subprocess.check_output(['git','-C',repo_dir,'rev-parse','--verify','HEAD'],text=True).strip()
+                  if observed!=expected:raise RuntimeError('unexpected_checkout_commit')
+              summary['exact_checkouts_verified']=True
+              assert not subprocess.check_output(['git','-C','adapter-source','status','--porcelain']).strip()
+              stage='locked_dependencies';execute(['python3','-m','venv','bootstrap']);execute(['bootstrap/bin/pip','install','uv==0.13.9'],120)
+              execute([str(P('bootstrap/bin/uv').resolve()),'sync','--frozen','--no-dev','--python','3.12'],420,'harbor-source')
+              py=str(P('harbor-source/.venv/bin/python').resolve());cli=str(P('harbor-source/.venv/bin/harbor').resolve());summary['harbor_lock_sha256']=sha('harbor-source/uv.lock');assert summary['harbor_lock_sha256']=='e73b396e02ac01413d06be41bf619c283644da122c40b45bd1753504e77fe114';assert subprocess.check_output(['git','hash-object','uv.lock'],cwd='harbor-source',text=True).strip()=='5495e0c25d6f9059a7471284614cdebff1956838';setup_ok=True
+          except Exception as exc:summary['setup_error']={'stage':stage,'error_type':type(exc).__name__}
+          for case in cases:
+              n=case['id'];image=case['image'];case_ok=False;before_images=ids('images') if setup_ok else set()
+              case_summary={'task':n,'image':image,'source_sha256':case['inputs']};summary.setdefault('cases',[]).append(case_summary)
+              try:
+                  if not setup_ok:raise RuntimeError('setup_incomplete')
+                  if time.monotonic()-start>55*60:raise TimeoutError('budget')
+                  if shutil.disk_usage('.').free<7*1024**3:raise OSError('insufficient_disk')
+                  stage='public_inputs';td=P('task-source')/('scratchfoundation__scratch-gui-'+n);td.mkdir(parents=True)
+                  for name,digest in case['inputs'].items():
+                      dest=td/name;dest.parent.mkdir(parents=True,exist_ok=True)
+                      url='https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/'+source+'/tasks/scratchfoundation__scratch-gui-'+n+'/'+name
+                      with urllib.request.urlopen(url,timeout=40) as r:dest.write_bytes(r.read())
+                      assert sha(dest)==digest
+                  stage='generate_exact_adapter';env=dict(os.environ);env['PYTHONPATH']=str(P('adapter-source/src/swebench-multimodal/src').resolve())
+                  with (private/(n+'-generation.log')).open('wb') as f:subprocess.run([py,'-m','swebench_multimodal.main','--source-dir','task-source','--output-dir','generated','--task-ids','scratchfoundation__scratch-gui-'+n],env=env,stdout=f,stderr=f,check=True,timeout=60)
+                  task=P('generated/scratchfoundation-scratch-gui-'+n).resolve();assert task.is_dir()
+                  for generated,original in [('tests/eval.sh','eval.sh'),('solution/gold.patch','gold.patch'),('tests/test.patch','test.patch'),('tests/tests.json','tests.json')]:assert sha(task/generated)==case['inputs'][original]
+                  for public_asset in (f for f in case['inputs'] if f.startswith('problem_assets/')):
+                      assert sha(task/public_asset)==sha(task/'environment'/public_asset)==case['inputs'][public_asset]
+                  stage='verify_uninstrumented_generated_task'
+                  files=list(task.rglob('*'))
+                  stage='generated_inventory_has_no_symlinks'
+                  assert not any(p.is_symlink() for p in files)
+                  regular=sorted((p for p in files if p.is_file()),key=lambda p:p.relative_to(task).as_posix())
+                  inventory=''.join(sha(p)+'  ./'+p.relative_to(task).as_posix()+'\n' for p in regular)
+                  case_summary['generated_inventory_sha256']=hashlib.sha256(inventory.encode('utf-8')).hexdigest()
+                  case_summary['generated_regular_files']=len(regular)
+                  stage='generated_inventory_file_count'
+                  assert len(regular)==case['files']
+                  stage='generated_inventory_digest'
+                  assert case_summary['generated_inventory_sha256']==case['inventory']
+                  generated_hashes={rel:sha(task/rel) for rel in (
+                      'environment/Dockerfile','environment/snapshot-and-collect.sh','task.toml',
+                      'tests/test.sh','tests/apply_submission.py','tests/grade.py')}
+                  stage='generated_base_image_reference'
+                  assert (task/'environment/Dockerfile').read_text().splitlines()[0]=='FROM '+image.split('@',1)[0]+':latest'
+                  stage='original_task_yaml_digest'
+                  assert sha(td/'task.yaml')==case['inputs']['task.yaml']
+                  case_summary['clean_generated_file_sha256']=generated_hashes
+                  task_config=tomllib.loads((task/'task.toml').read_text())
+                  stage='generated_verifier_settings'
+                  assert task_config['verifier']['environment_mode']=='separate' and task_config['verifier']['network_mode']=='no-network'
+                  stage='generated_submission_artifact'
+                  assert task_config['artifacts']==['/tmp/harbor-submission/model.patch']
+                  case_summary['task_toml_sha256']=sha(task/'task.toml')
+                  stage='pull_fixed_image';execute(['docker','pull','--platform','linux/amd64',image],420)
+                  detail=json.loads(subprocess.check_output(['docker','image','inspect',image],text=True))[0];assert detail['Architecture']=='amd64' and detail['Os']=='linux' and detail['Id']==case['config'];case_summary['image_id']=detail['Id']
+                  base_layers=detail['RootFS']['Layers'];assert base_layers
+                  execute(['docker','tag',image,image.split('@',1)[0]+':latest'])
+                  case_summary['free_bytes_after_pull']=shutil.disk_usage('.').free
+                  case_ok=True
+              except Exception as exc:case_summary.update(status='case_preflight_blocked',stage=stage,error_type=type(exc).__name__)
+              for agent in ['oracle','nop']:
+                  attempt={'task':n,'agent':agent,'fresh_harbor_execution':False};summary['attempts'].append(attempt)
+                  if not case_ok:attempt['status']='not_run_case_preflight_blocked';continue
+                  if time.monotonic()-start>55*60:attempt['status']='not_run_job_budget';continue
+                  name='scratchgui'+n+'-'+agent;before=ids('containers');began=time.monotonic();events=None;ef=None
+                  folder=P('trials')/name
+                  attempt['log_recovery_accepted']=False
+                  try:
+                      ef=(private/(name+'-events.jsonl')).open('wb');events=subprocess.Popen(['docker','events','--format','{{json .}}'],stdout=ef,stderr=subprocess.DEVNULL)
+                      attempt['fresh_harbor_execution']=True
+                      # Keep only these ephemeral task containers for verifier evidence inspection.
+                      # Stock task config, egress helper and criteria remain unchanged.
+                      with (private/(name+'.log')).open('wb') as f:r=subprocess.run([cli,'trials','start','--path',str(task),'--env','docker','--agent',agent,'--trial-name',name,'--trials-dir',str(P('trials').resolve()),'--no-force-build','--no-delete','--environment-kwarg','keep_containers=true'],stdout=f,stderr=f,timeout=min(2000, max(1,int(start+56*60-time.monotonic()))))
+                      attempt['cli_exit']=r.returncode;folder=P('trials')/name
+                      if (folder/'result.json').is_file():
+                          result=json.loads((folder/'result.json').read_text());attempt['error_category']=error_category(result.get('exception_info')) if result.get('exception_info') else None;attempt['private_result_sha256']=sha(folder/'result.json');attempt['exception_type']=(result.get('exception_info') or {}).get('exception_type');attempt['harbor_rewards']=(result.get('verifier_result') or {}).get('rewards')
+                          report=folder/'verifier/report.json';reward=folder/'verifier/reward.txt'
+                          source_path='/tmp/harbor-submission/model.patch'
+                          manifest=folder/'artifacts/manifest.json'
+                          proof=folder/'verifier/submission.json'
+                          evidence_ok=False
+                          if manifest.is_file() and proof.is_file():
+                              entries=[e for e in json.loads(manifest.read_text()) if e['source']==source_path and e['status']=='ok' and e['type']=='file']
+                              if len(entries)==1:
+                                  actual=folder/entries[0]['destination']; assert actual.resolve().is_relative_to((folder/'artifacts').resolve())
+                                  attestation=json.loads(proof.read_text())
+                                  same=sha(actual)==attestation['submission_sha256']
+                                  empty=actual.stat().st_size==0
+                                  def patchid(p):
+                                      with p.open('rb') as stream:
+                                          out=subprocess.check_output(['git','patch-id','--stable'],stdin=stream,text=True).split()
+                                      return out[0] if len(out)==2 else None
+                                  # Compare complete Git trees from the same official frozen base in a separate read-only proof container.
+                                  # No task image, verifier, test or score is modified. Both patch files are mounted read-only solely here.
+                                  official_patch=task/'solution/gold.patch'
+                                  assert actual.is_file() and not actual.is_symlink() and official_patch.is_file() and not official_patch.is_symlink()
+                                  expected_patch=empty if agent=='nop' else False
+                                  tree_proof=None
+                                  if agent=='oracle' and not empty:
+                                      # Use a host-only independent bare Git repository fetched at the exact official source base.
+                                      # Do not execute checkout code or expose either patch to the agent/verifier.
+                                      proofdir=private/'scratch-upstream-independent-proof'
+                                      proofdir.mkdir()
+                                      rep=proofdir/'upstream.git'
+                                      work=proofdir/'work';work.mkdir()
+                                      penv=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null')
+                                      tree_proof={'scope':'independent_exact_upstream_git_tree','stages':[]}
+                                      def git_stage(name,args,index=None,stdin=None):
+                                          env=dict(penv)
+                                          if index is not None:env['GIT_INDEX_FILE']=str(proofdir/index)
+                                          p=subprocess.run(['git','--git-dir='+str(rep),'--work-tree='+str(work),*args],env=env,input=stdin,capture_output=True,timeout=180)
+                                          err=p.stderr.decode(errors='replace')
+                                          info={'stage':name,'rc':p.returncode,'stderr_sha256':hashlib.sha256(p.stderr).hexdigest(),'signals':{k:len(re.findall(v,err,re.I)) for k,v in {'patch_failed':r'patch failed|does not apply','index_mismatch':r'does not match index|not in the index','invalid_object':r'bad object|not a valid object|not a tree object','permission':r'permission denied|read-only','fetch':r'failed to fetch|could not resolve|timed out','fatal':r'fatal:'}.items()}}
+                                          tree_proof['stages'].append(info)
+                                          if p.returncode:raise RuntimeError('tree_proof_'+name)
+                                          return p.stdout.decode().strip()
+                                      try:
+                                          p=subprocess.run(['git','init','--bare',str(rep)],capture_output=True,check=True,timeout=30,env=penv)
+                                          git_stage('fetch_base',['fetch','--depth=1','--no-tags','https://github.com/scratchfoundation/scratch-gui.git',case['base_commit']])
+                                          assert git_stage('verify_commit',['rev-parse','FETCH_HEAD'])==case['base_commit']
+                                          base_tree=git_stage('base_tree',['rev-parse',case['base_commit']+'^{tree}'])
+                                          git_stage('empty_index',['read-tree',case['base_commit']],'empty.idx')
+                                          assert git_stage('empty_tree',['write-tree'],'empty.idx')==base_tree
+                                          git_stage('reference_index',['read-tree',case['base_commit']],'ref.idx')
+                                          git_stage('reference_apply',['apply','--cached','--binary',str(official_patch.resolve())],'ref.idx')
+                                          ref_tree=git_stage('reference_tree',['write-tree'],'ref.idx')
+                                          git_stage('submitted_index',['read-tree',case['base_commit']],'actual.idx')
+                                          git_stage('submitted_apply',['apply','--cached','--binary',str(actual.resolve())],'actual.idx')
+                                          got_tree=git_stage('submitted_tree',['write-tree'],'actual.idx')
+                                          blob=git_stage('negative_blob',['hash-object','-w','--stdin'],'actual.idx',b'harbor tree identity negative control\n')
+                                          git_stage('negative_index',['update-index','--add','--cacheinfo','100644,'+blob+',.harbor-tree-equivalence-negative-control'],'actual.idx')
+                                          altered_tree=git_stage('negative_tree',['write-tree'],'actual.idx')
+                                          assert all(re.fullmatch(r'[0-9a-f]{40}',v) for v in (base_tree,ref_tree,got_tree,altered_tree))
+                                          tree_proof.update(rc=0,base=base_tree,reference=ref_tree,submitted=got_tree,negative=altered_tree,reference_nonempty=ref_tree!=base_tree,negative_control_rejected=altered_tree!=ref_tree,exact_tree_identity=ref_tree==got_tree)
+                                          module='src/lib/get-costume-url.js'
+                                          base_module=git_stage('base_module_entry',['ls-tree',base_tree,'--',module])
+                                          reference_module=git_stage('reference_module_entry',['ls-tree',ref_tree,'--',module])
+                                          submitted_module=git_stage('submitted_module_entry',['ls-tree',got_tree,'--',module])
+                                          tree_proof['official_new_module_proof']=not base_module and bool(re.fullmatch(r'100644 blob [0-9a-f]{40}\t'+re.escape(module),reference_module)) and reference_module==submitted_module
+                                          expected_patch=tree_proof['reference_nonempty'] and tree_proof['negative_control_rejected'] and tree_proof['exact_tree_identity']
+                                      except Exception as exc:
+                                          tree_proof.update(rc=1,error_type=type(exc).__name__)
+                                  evidence_ok=same and expected_patch and attestation['empty_submission']==empty and attestation['submission_bytes']==actual.stat().st_size and attestation['base_commit']==case['base_commit']
+                                  attempt['submission']={'manifest_ok':True,'sha256':sha(actual),'bytes':actual.stat().st_size,'expected_patch':expected_patch,'verifier_digest_matches':same,'accepted':evidence_ok,'actual_patch_id':patchid(actual) if not empty else None,'official_patch_id':patchid(official_patch),'tree_proof':tree_proof}
+                          if report.is_file() and reward.is_file():
+                              q=json.loads(report.read_text());v=float(reward.read_text().strip());expected=1.0 if agent=='oracle' else 0.0
+                              attempt.update(reward=v,resolved=q.get('resolved'),valid_test_output=q.get('valid_test_output'),per_test=q.get('tests_status'))
+                              declared=json.loads((task/'tests/tests.json').read_text())
+                              f2p=q['tests_status']['FAIL_TO_PASS'];p2p=q['tests_status']['PASS_TO_PASS']
+                              f2p_ok=(f2p['success']==declared['FAIL_TO_PASS'] and not f2p['failure']) if agent=='oracle' else (f2p['failure']==declared['FAIL_TO_PASS'] and not f2p['success'])
+                              buckets_ok=f2p_ok and len(declared['FAIL_TO_PASS'])==case['counts']['FAIL_TO_PASS'] and p2p['success']==declared['PASS_TO_PASS'] and len(p2p['success'])==case['counts']['PASS_TO_PASS'] and not p2p['failure']
+                              attempt['status']='expected_semantic_result' if r.returncode==0 and evidence_ok and buckets_ok and v==expected and q.get('valid_test_output') and not result.get('exception_info') and (result.get('verifier_result') or {}).get('rewards',{}).get('reward')==expected else 'semantic_or_infrastructure_mismatch'
+                          else:attempt['status']='missing_exported_grading_evidence'
+                      else:attempt['status']='missing_harbor_result'
+                      output=folder/'verifier/test_output.log'
+                      if output.is_file() and output.stat().st_size>0:
+                          attempt['test_output_sha256']=sha(output);txt=output.read_text(errors='replace');attempt['dependency_resync_observed']='package.json changed by patch; re-syncing dependencies' in txt.splitlines()
+                          attempt['install_success_attested']=False
+                          attempt['package_fetch_error_signal']=bool(re.search(r'(?im)^error .*?(?:ENOTFOUND|EAI_AGAIN|ENETUNREACH|ECONNREFUSED|ECONNRESET|network connection)',txt))
+                          section=txt.split('>>>>> Start Test Output',1)[-1].split('>>>>> End Test Output',1)[0]
+                          expected_invocations=1
+                          suites=re.findall(r'(?m)^Test Suites:[^\n]*?([0-9]+) total\s*$',section)
+                          tests=re.findall(r'(?m)^Tests:[^\n]*?([0-9]+) total\s*$',section)
+                          attempt['jest_completion']={'expected_invocations':expected_invocations,'suite_totals':[int(v) for v in suites],'test_totals':[int(v) for v in tests],'fatal':bool(re.search(r'(?im)(?:heap out of memory|allocation failed|SIGKILL|No tests found|command not found|Jest worker encountered [0-9]+ child process exceptions)',section))}
+                          attempt['jest_suite_completion']=len(suites)==len(tests)==expected_invocations and all(int(v)>0 for v in suites+tests) and not attempt['jest_completion']['fatal']
+                          target='test/unit/util/get-costume-url.test.js'
+                          suite_matches=re.findall(r'(?m)^\s*(PASS|FAIL)\s+(test/[^\s]+)(?:\s|$)',section)
+                          suite_states={path:status for status,path in suite_matches}
+                          missing_lines=[line.strip() for line in section.splitlines() if 'Cannot find module' in line]
+                          exact_missing=[line for line in missing_lines if re.search(r"""Cannot find module ['"](?:\.\./)+src/lib/get-costume-url(?:\.js)?['"] from ['"][^'"]*get-costume-url\.test\.js['"]""",line)]
+                          attempt['target_registration_witness']={'suite_count':len(suite_matches),'unique_suite_count':len(suite_states),'target_status':suite_states.get(target),'other_suite_states':{k:v for k,v in sorted(suite_states.items()) if k!=target},'setup_failure_count':len(re.findall(r'(?m)^\s*Test suite failed to run\s*$',section)),'missing_module_count':len(missing_lines),'exact_target_missing_count':len(exact_missing)}
+                  except subprocess.TimeoutExpired:attempt['status']='outer_diagnostic_budget_timeout'
+                  except Exception as exc:attempt.update(status='diagnostic_error',error_type=type(exc).__name__)
+                  finally:
+                      containers=[]
+                      baseline_probe_errors=0
+                      def copied_hash(container_id, source_path, name):
+                          target=private/name
+                          process=subprocess.run(['docker','cp',container_id+':'+source_path,str(target)],capture_output=True,text=True,timeout=15)
+                          if process.returncode==0 and target.is_file() and not target.is_symlink():return (sha(target),False)
+                          return (None,process.returncode!=0 and 'could not find the file' in process.stderr.lower())
+                      for cid in ids('containers')-before:
+                          d=json.loads(subprocess.check_output(['docker','inspect',cid],text=True))[0]
+                          labels=d['Config']['Labels'] or {}
+                          project=labels.get('com.docker.compose.project','')
+                          if labels.get('com.docker.compose.service')=='main' and project.startswith(name):
+                              hc=d['HostConfig']
+                              layers=json.loads(subprocess.check_output(['docker','image','inspect',d['Image']],text=True))[0]['RootFS']['Layers']
+                              derived_from_pin=layers[:len(base_layers)]==base_layers
+                              role='verifier' if '__verifier__' in project else 'agent'
+                              log_match={}
+                              if role=='verifier':
+                                  attempt['runtime_evidence_present']={}
+                                  for artifact in ('test_output.log','reward.txt','report.json','submission.json'):
+                                      exported=folder/'verifier'/artifact
+                                      digest,_=copied_hash(cid,'/logs/verifier/'+artifact,name+'-runtime-'+artifact)
+                                      attempt['runtime_evidence_present'][artifact]=digest is not None
+                                      log_match[artifact]=bool(digest and exported.is_file() and digest==sha(exported))
+                              control_hash,_=copied_hash(cid,'/testbed/package.json',name+'-'+role+'-control')
+                              probes={f:copied_hash(cid,'/tests/'+f,name+'-'+role+'-'+f) for f in ('test.sh','grade.py','tests.json','task_metadata.json')}
+                              if role=='agent':
+                                  correct_test_visibility=control_hash is not None and all(missing for _,missing in probes.values())
+                              else:
+                                  correct_test_visibility=all(digest==sha(task/'tests'/f) for f,(digest,_) in probes.items())
+                              treefile=private/(name+'-'+role+'-baseline.tree')
+                              try:
+                                  copied,_=copied_hash(cid,'/usr/local/share/harbor-image-baseline/baseline.tree',treefile.name)
+                                  if copied is None or treefile.stat().st_size!=41:
+                                      tree_id=None
+                                  else:
+                                      contents=treefile.read_bytes()
+                                      tree_id=contents[:-1].decode('ascii') if re.fullmatch(rb'[0-9a-f]{40}\n',contents) else None
+                                  if tree_id is None:baseline_probe_errors+=1
+                              except (OSError,subprocess.TimeoutExpired):
+                                  tree_id=None
+                                  baseline_probe_errors+=1
+                              containers.append({'baseline_tree':tree_id,'id_prefix':cid[:12],'role':role,'derived_from_pin':derived_from_pin,'image':d['Image'],'privileged':hc['Privileged'],'cap_add':hc['CapAdd'] or [],'host_network':hc['NetworkMode']=='host','tests_mount':any(m['Destination']=='/tests' for m in d['Mounts']),'verifier_log_mount':any(m['Destination']=='/logs/verifier' for m in d['Mounts']),'expected_test_file_visibility':correct_test_visibility,'verifier_log_matches':log_match,'runtime_logs_match_export':len(log_match)==4 and all(log_match.values())})
+                      attempt['submission_transport']=manifest_evidence(folder)
+                      attempt['containers']=containers
+                      observed_trees=[c['baseline_tree'] for c in containers]
+                      common_tree=observed_trees[0] if len(observed_trees)==2 and observed_trees[0] is not None and observed_trees[0]==observed_trees[1] else None
+                      attempt['baseline_tree']=common_tree
+                      # Successful clean submission attestation follows the fail-closed baseline verification in the hashed launcher.
+                      attempt['verifier_preapply_baseline_check_completed']=bool((attempt.get('submission') or {}).get('accepted'))
+                      attempt['baseline_match_accepted']=common_tree is not None and attempt['verifier_preapply_baseline_check_completed']
+                      attempt['baseline_probe_errors']=baseline_probe_errors
+                      attempt['scoring_semantics_accepted']=attempt.get('status')=='expected_semantic_result'
+                      separation=len(containers)==2 and {c['role'] for c in containers}=={'agent','verifier'} and len({c['id_prefix'] for c in containers})==2 and len({c['image'] for c in containers})==1 and all(c['derived_from_pin'] and not c['privileged'] and not c['cap_add'] and not c['host_network'] and c['expected_test_file_visibility'] for c in containers) and all(not c['tests_mount'] for c in containers if c['role']=='agent')
+                      attempt['log_recovery_accepted']=bool(attempt.get('test_output_sha256')) and any(c['role']=='verifier' and c['runtime_logs_match_export'] for c in containers)
+                      attempt['separation_accepted']=separation
+                      if events:
+                          events.terminate()
+                          try:events.wait(timeout=5)
+                          except subprocess.TimeoutExpired:events.kill()
+                      if ef:ef.close()
+                      ep=private/(name+'-events.jsonl');et=ep.read_text(errors='replace') if ep.exists() else ''
+                      def is_verifier_deny_event(line):
+                          try:event=json.loads(line)
+                          except ValueError:return False
+                          attributes=event.get('Actor',{}).get('Attributes',{})
+                          action=event.get('Action','')
+                          project=attributes.get('com.docker.compose.project','')
+                          container_name=attributes.get('name','')
+                          target=project or container_name
+                          return action.startswith('exec_create:') and 'deny-all' in action and target.startswith(name+'__verifier__')
+                      attempt['deny_all_exec_events']=sum('deny-all' in x and 'exec_create' in x for x in et.splitlines())
+                      attempt['verifier_deny_all_exec_events']=sum(is_verifier_deny_event(x) for x in et.splitlines())
+                      attempt['grading_accepted']=attempt.get('status')=='expected_semantic_result' and attempt['verifier_deny_all_exec_events']>0 and attempt['separation_accepted'] and attempt['log_recovery_accepted'] and attempt['baseline_match_accepted'] and attempt.get('jest_suite_completion',False)
+                      checkpoint=P(os.environ['RUNNER_TEMP'])/('scratch-gui-'+n+'-'+agent+'-checkpoint.json')
+                      checkpoint.write_text(json.dumps({'case':case_summary,'attempt':attempt,'adapter_commit':adapter,'harbor_commit':harbor,'task_source_commit':source,'run_id':int(os.environ['GITHUB_RUN_ID'])},indent=2,sort_keys=True)+'\n',encoding='utf-8')
+                      attempt['free_bytes_before_cleanup']=shutil.disk_usage('.').free;cleanup_containers(before);attempt['seconds']=round(time.monotonic()-began,2)
+              if setup_ok:
+                  for iid in ids('images')-before_images:subprocess.run(['docker','image','rm','-f',iid],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=25)
+          summary['seconds']=round(time.monotonic()-start,2)
+          assert len(summary['attempts'])==2
+          summary['all_required_grades_accepted']=all(x.get('grading_accepted',False) for x in summary['attempts'])
+          summary['all_required_scoring_semantics_accepted']=all(x.get('scoring_semantics_accepted',False) for x in summary['attempts'])
+          tested_trees=[x.get('baseline_tree') for x in summary['attempts']]
+          summary['both_arms_same_frozen_baseline']=len(tested_trees)==2 and tested_trees[0] is not None and tested_trees[0]==tested_trees[1]
+          summary['same_jest_completion']=len(summary['attempts'])==2 and all(a.get('jest_suite_completion') for a in summary['attempts']) and summary['attempts'][0]['jest_completion']['suite_totals']==summary['attempts'][1]['jest_completion']['suite_totals'] and summary['attempts'][0]['jest_completion']['test_totals']==summary['attempts'][1]['jest_completion']['test_totals']
+          summary['exact_expected_registration_delta']=False
+          if len(summary['attempts'])==2 and all(a.get('jest_suite_completion') for a in summary['attempts']):
+              pos,neg=summary['attempts']
+              p=pos.get('target_registration_witness',{});q=neg.get('target_registration_witness',{})
+              pr=pos['jest_completion'];nr=neg['jest_completion']
+              summary['exact_expected_registration_delta']=bool(pos['agent']=='oracle' and neg['agent']=='nop' and pos['submission']['tree_proof']['official_new_module_proof'] and len(pr['suite_totals'])==len(nr['suite_totals'])==1 and pr['suite_totals']==nr['suite_totals']==[p.get('suite_count')] and p.get('suite_count')==p.get('unique_suite_count')==q.get('suite_count')==q.get('unique_suite_count') and p.get('target_status')=='PASS' and q.get('target_status')=='FAIL' and p.get('other_suite_states')==q.get('other_suite_states') and len(p.get('other_suite_states',{}))==pr['suite_totals'][0]-1 and pr['test_totals'][0]==nr['test_totals'][0]+1 and p.get('setup_failure_count')==0 and q.get('setup_failure_count')==1 and p.get('missing_module_count')==0 and q.get('missing_module_count')==q.get('exact_target_missing_count')==1)
+          summary['diagnostic_accepted']=summary['all_required_grades_accepted'] and summary['both_arms_same_frozen_baseline'] and summary['exact_expected_registration_delta']
+          summary['failure_marker']=None if summary['diagnostic_accepted'] else 'DIAGNOSTIC_NOT_ACCEPTED'
+          summary['planned_arms']=[{'task_id':'scratchfoundation__scratch-gui-'+cases[0]['id'],'agent':a,'expected_reward':v} for a,v in [('oracle',1.0),('nop',0.0)]]
+          summary['initial_runner_free_bytes']=initial_disk
+          summary['final_runner_free_bytes']=shutil.disk_usage('.').free
+          summary['run_id']=int(os.environ['GITHUB_RUN_ID'])
+          summary['run_attempt']=int(os.environ['GITHUB_RUN_ATTEMPT'])
+          summary['proof_scope']='Sanitized scores, per-test outcomes, and digests; not a raw regrading bundle.'
+          receipt=P(os.environ['RUNNER_TEMP'])/('scratch-gui-'+cases[0]['id']+'-receipt.json')
+          receipt.write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+          compact = {**summary, 'attempts': []}
+          compact['full_receipt_sha256'] = hashlib.sha256(receipt.read_bytes()).hexdigest()
+          for original in summary['attempts']:
+              arm = dict(original)
+              per_test = arm.pop('per_test', None)
+              if per_test is not None:
+                  arm['per_test_counts'] = {b:{k:len(v) for k,v in status.items()} for b,status in per_test.items()}
+                  arm['test_vector_sha256'] = hashlib.sha256(json.dumps(per_test, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                  arm['fail_to_pass_targets'] = per_test.get('FAIL_TO_PASS', {})
+              compact['attempts'].append(arm)
+          print('SANITIZED_SUMMARY '+json.dumps(compact),flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('## Scratch GUI frozen shard exact-adapter Harbor diagnostic\nOnly sanitized outcomes; raw logs ephemeral. Not full480 or model parity.\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+          if not summary['diagnostic_accepted']:raise SystemExit(1)
+          PY
+      - name: Upload allowlisted scoring receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: scratch-gui-${{ matrix.id }}-harbor-v030-receipt
+          path: ${{ runner.temp }}/scratch-gui-${{ matrix.id }}-*.json
+          if-no-files-found: error
+          retention-days: 30
