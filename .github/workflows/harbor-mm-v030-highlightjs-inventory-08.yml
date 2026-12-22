@@ -1,0 +1,95 @@
+name: Multimodal Harbor 0.30.0 Highlight.js source inventory 08
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-highlightjs-inventory-08.yml]
+permissions:
+  contents: read
+jobs:
+  multimodal-highlightjs-native:
+    name: Highlight.js ${{ matrix.id }} source inventory
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        id: ["2740"]
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact adapter commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: joe1chief/adapters
+          ref: c63660114b251c41822b71a299680c1f42689ff4
+          path: adapter-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Check out exact Harbor v0.30.0 commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: harbor-framework/harbor
+          ref: 90994b2f24c3f680e5e51fa583fbdd9ba691a480
+          path: harbor-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Highlight.js exact-source and image inventory only
+        shell: bash
+        env:
+          FROZEN_CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE:?}"
+          export HIGHLIGHTJS_PRIVATE_DIR="$(mktemp -d "${RUNNER_TEMP:?}/highlightjs-frozen.XXXXXXXX")"
+          trap 'rm -rf -- "$HIGHLIGHTJS_PRIVATE_DIR"' EXIT
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,platform,subprocess,urllib.request,urllib.parse
+          P=pathlib.Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          source='8d3ed32f37af9ceb8b5778b92a0088384ed057d4'; adapter='c63660114b251c41822b71a299680c1f42689ff4'; harbor='90994b2f24c3f680e5e51fa583fbdd9ba691a480'
+          expected={"2740":{"Dockerfile":{"sha":"97a8643f8cb153dcc1617eb3d9446ebb3652a584","size":4619},"eval.sh":{"sha":"ce9340be08e28c22630443f4738c0b1a31a579a8","size":26601},"gold.patch":{"sha":"54f4234acfbc3b396cd81cb36c3ac021513cc334","size":43123},"problem_assets/0-99536268-8347b700-2980-11eb-8eb9-f81b471890f5.png":{"sha":"a2ad212136206c75cf993bbf2c133ea33d219d4c","size":157601},"problem_assets/codepen.io/alainbryden_LYZvBXz.css":{"sha":"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391","size":0},"problem_assets/codepen.io/alainbryden_LYZvBXz.html":{"sha":"c3680cb58daad74135c59e62dddad5c1ec104455","size":2843},"problem_assets/codepen.io/alainbryden_LYZvBXz.js":{"sha":"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391","size":0},"problem_statement.md":{"sha":"7f387b81d0b19c1a99bcbb16bb1016cf64ef44da","size":3812},"task.yaml":{"sha":"7f5f4e95143452006c0662d584ffe3b9e98c6263","size":537},"test.patch":{"sha":"07c6d35f28f55bc5ff7ff149ff63164c274935b3","size":24053},"tests.json":{"sha":"9d3a8b01b3f002e67f1662c7381b824cc52e9cbf","size":72535}}}
+          n=os.environ['FROZEN_CASE_ID']; files=expected[n]
+          def read(url,headers={}):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as r:return r.read(),r.headers
+          assert platform.machine()=='x86_64'
+          for folder,commit in [('adapter-source',adapter),('harbor-source',harbor)]:
+              assert subprocess.check_output(['git','-C',folder,'rev-parse','--verify','HEAD'],text=True).strip()==commit
+          assert sha(P('harbor-source/uv.lock').read_bytes())=='e73b396e02ac01413d06be41bf619c283644da122c40b45bd1753504e77fe114'
+          # Collect public pinned source bytes; never execute task/test scripts here.
+          d=P('task-source')/('highlightjs__highlight.js-'+n);d.mkdir(parents=True)
+          inputs={}
+          for name,v in sorted(files.items()):
+              path=d/name;path.parent.mkdir(parents=True,exist_ok=True)
+              b,_=read('https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/'+source+'/tasks/highlightjs__highlight.js-'+n+'/'+name)
+              assert len(b)==v['size'] and hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()==v['sha']
+              path.write_bytes(b);inputs[name]=sha(b)
+          # Generate identical Harbor task from frozen adapter; no scorer or container runs.
+          subprocess.run(['python3','-m','venv','bootstrap'],check=True,timeout=60)
+          subprocess.run(['bootstrap/bin/pip','install','uv==0.13.9'],check=True,timeout=120)
+          subprocess.run([str(P('bootstrap/bin/uv').resolve()),'sync','--frozen','--no-dev','--python','3.12'],cwd='harbor-source',check=True,timeout=420)
+          py=str(P('harbor-source/.venv/bin/python').resolve())
+          y=json.loads((d/'tests.json').read_bytes())
+          meta=subprocess.check_output([py,'-c','import yaml,json,sys;print(json.dumps(yaml.safe_load(open(sys.argv[1])),default=str))',str(d/'task.yaml')],text=True)
+          m=json.loads(meta);assert m['split']=='test' and m['eval_type']=='pass_and_fail' and m['log_parser']=='parse_log_highlightjs'
+          env=dict(os.environ);env['PYTHONPATH']=str(P('adapter-source/src/swebench-multimodal/src').resolve())
+          subprocess.run([py,'-m','swebench_multimodal.main','--source-dir','task-source','--output-dir','generated','--task-ids','highlightjs__highlight.js-'+n],env=env,check=True,timeout=60)
+          task=P('generated/highlightjs-highlight-js-'+n);regular=sorted((p for p in task.rglob('*') if p.is_file()),key=lambda p:p.relative_to(task).as_posix());assert regular and not any(p.is_symlink() for p in task.rglob('*'))
+          for generated,original in [('tests/eval.sh','eval.sh'),('solution/gold.patch','gold.patch'),('tests/test.patch','test.patch'),('tests/tests.json','tests.json')]:assert sha((task/generated).read_bytes())==inputs[original]
+          for name in files:
+              if name.startswith('problem_assets/'):assert sha((task/name).read_bytes())==sha((task/'environment'/name).read_bytes())==inputs[name]
+          inventory=sha(''.join(sha(p.read_bytes())+'  ./'+p.relative_to(task).as_posix()+'\n' for p in regular).encode())
+          repo='swebench/sweb.eval.x86_64.highlightjs_1776_highlight.js-'+n
+          token=json.loads(read('https://auth.docker.io/token?'+urllib.parse.urlencode(dict(service='registry.docker.io',scope='repository:'+repo+':pull')))[0])['token']
+          headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'}
+          host='https://registry-1.docker.io/v2/'+repo+'/'
+          def manifest(ref):
+              b,h=read(host+'manifests/'+ref,headers);dg='sha256:'+sha(b);assert h.get('Docker-Content-Digest')==dg and (ref=='latest' or ref==dg);return json.loads(b),dg
+          doc,index=manifest('latest');digest=index
+          if 'manifests' in doc:
+              ds=[x['digest'] for x in doc['manifests'] if x.get('platform',{}).get('os')=='linux' and x['platform'].get('architecture')=='amd64'];assert len(ds)==1
+              doc,digest=manifest(ds[0])
+          config=doc['config']['digest'];b,_=read(host+'blobs/'+config,headers);assert config=='sha256:'+sha(b);v=json.loads(b);assert (v['os'],v['architecture'])==('linux','amd64')
+          result={'id':n,'image':repo+'@'+digest,'config':config,'index':index,'inputs':inputs,'counts':{k:len(v) for k,v in y.items()},'files':len(regular),'inventory':inventory,'base_commit':m['base_commit']}
+          print('SANITIZED_INVENTORY '+json.dumps(result,sort_keys=True))
+          PY
