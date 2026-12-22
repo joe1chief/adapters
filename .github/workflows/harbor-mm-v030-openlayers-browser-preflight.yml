@@ -1,0 +1,64 @@
+name: Multimodal OpenLayers pinned browser read-only preflight
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-openlayers-browser-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ["10723", "11545"]
+    steps:
+      - name: Read original browser version, linkage and launcher flags
+        shell: bash
+        env:
+          CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import hashlib,json,os,re,subprocess
+          allowlist={'10723': {'image': 'swebench/sweb.eval.x86_64.openlayers_1776_openlayers-10723@sha256:97e7ed29764f8e666e764d73ce7fb34428f9d16183607412f6d69aa4f57d9b0f', 'config': 'sha256:7f8a128614229d9175d72e594bd10fcb09e29eff6917854a26a65e010acfd9f1', 'base': '05d3386995543ae9bef857f49a25a39bc7e6a3a4'}, '11545': {'image': 'swebench/sweb.eval.x86_64.openlayers_1776_openlayers-11545@sha256:6bc064ee8851423df99fdaf1caf8ce449d60b0c51c7643d9cd5b83275822f1ed', 'config': 'sha256:19b1e3e63daa6350dc4b3a2476cf6cacf818aa421aa6e62a0face901455dfea7', 'base': 'fcf60720614e34d212b41cd153741dbb373e44d4'}}
+          i=os.environ['CASE_ID'];a=allowlist[i]
+          def command(argv,timeout=120):
+              return subprocess.run(argv,capture_output=True,timeout=timeout)
+          def good(argv,timeout=120):
+              r=command(argv,timeout);assert r.returncode==0;return r.stdout
+          good(['docker','pull','--platform','linux/amd64',a['image']],600)
+          im=json.loads(good(['docker','image','inspect',a['image']]))[0]
+          assert im['Id']==a['config'] and a['image'] in im['RepoDigests'] and im['Architecture']=='amd64' and im['Os']=='linux'
+          base=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--pids-limit','256','--memory','2g','--tmpfs','/tmp:rw,nosuid,nodev','--tmpfs','/home/chromeuser:rw,nosuid,nodev','--entrypoint','/bin/bash',a['image'],'-c']
+          def probe(script):return command(base+[script],60)
+          head=probe('git -c safe.directory=/testbed -C /testbed rev-parse HEAD');assert head.returncode==0 and head.stdout.decode().strip()==a['base']
+          wrapper=probe('cat /usr/bin/google-chrome-stable')
+          assert wrapper.returncode==0
+          wrap=wrapper.stdout.decode(errors='replace')
+          config=probe('cat /testbed/test/karma.config.js')
+          assert config.returncode==0
+          conf=config.stdout.decode(errors='replace')
+          path='/opt/chrome-pinned/chrome-linux64/chrome' if '/opt/chrome-pinned/chrome-linux64/chrome' in wrap else '/opt/chrome-linux64/chrome'
+          assert path in wrap and path in ['/opt/chrome-pinned/chrome-linux64/chrome','/opt/chrome-linux64/chrome']
+          v=probe(path+' --version')
+          d=probe('ldd '+path)
+          flags=['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage','--headless','--disable-gpu','--disable-web-security']
+          patterns={'library_missing':r'not found|cannot open shared object','sandbox':r'No usable sandbox|sandbox.*(?:fail|denied|error|not supported)|Failed to move to new namespace','permission':r'Operation not permitted|Permission denied','zygote':r'zygote','display':r'Missing X server|cannot open display','oom':r'out of memory|allocation failed','symbol':r'symbol lookup error|version .* not found','segfault':r'Segmentation fault','dbus':r'Failed to connect to.*bus'}
+          def signals(r):
+              e=(r.stdout+r.stderr).decode(errors='replace')
+              return {'rc':r.returncode,'output_sha256':hashlib.sha256(r.stdout+r.stderr).hexdigest(),'signal_counts':{k:len(re.findall(v,e,re.I)) for k,v in patterns.items()}}
+          version=re.search(r'(?:Google Chrome(?: for Testing)?|Chromium) [0-9.]+',v.stdout.decode(errors='replace'))
+          summary={'task':i,'scope':'read_only_browser_dependency_probe_no_project_tests_no_score','image':a['image'],'config':a['config'],'base':a['base'],'browser_binary_path':path,'wrapper_sha256':hashlib.sha256(wrapper.stdout).hexdigest(),'wrapper_flags':[x for x in flags if x in wrap],'karma_config_sha256':hashlib.sha256(config.stdout).hexdigest(),'karma_flags':[x for x in flags if x in conf],'version':version.group(0) if version else None,'version_probe':signals(v),'ldd_probe':signals(d),'missing_libraries':re.findall(r'^\s*([\w.\-]+)\s+=>\s+not found',d.stdout.decode(errors='replace'),re.M)}
+          # Smoke direct browser with its own sandbox in an isolated no-network container,
+          # never add flags that disable its sandbox. Does not recreate the official test
+          # launcher if that launcher already specifies different flags.
+          safe_base=base[:2]+['--user','chromeuser']+base[2:]
+          try:
+              smoke=command(safe_base+[path+' --headless --user-data-dir=/tmp/harbor-chrome-smoke --dump-dom about:blank'],45)
+              summary['sandboxed_smoke']={**signals(smoke),'dom_observed':b'<html' in smoke.stdout}
+          except subprocess.TimeoutExpired:
+              summary['sandboxed_smoke']={'timeout':True}
+          print('BROWSER_PREFLIGHT_SUMMARY '+json.dumps(summary,sort_keys=True),flush=True)
+          PYCODE
