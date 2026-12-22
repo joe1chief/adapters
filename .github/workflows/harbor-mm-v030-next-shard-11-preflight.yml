@@ -1,0 +1,62 @@
+name: Multimodal Fusion Next official image manifest preflight
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-next-shard-11-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ["101", "114", "3345"]
+    steps:
+      - name: Inspect original pinned image and exact official patch without running tests
+        shell: bash
+        env:
+          CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import hashlib,json,os,pathlib,subprocess,tempfile,urllib.request
+          allowlist={'101': {'image': 'swebench/sweb.eval.x86_64.alibaba-fusion_1776_next-101@sha256:b86ac1600d7b1c183413143fcc8490167ed86cc61ab2ed86e33d547acffaf7f3', 'config': 'sha256:30bc6aa8cb699f2a4edf9e99c16ed64217f1756359fee6c94556ad0e1a4e498f', 'base': 'f6587851d834c9a61fed7b2be25dbd37f78fa11d', 'gold': '3e9607bfadef1fcbfe441c037c5e7fb3405d66a3bdb0566b8779bf1263a47c06', 'dockerfile': 'f8c3a36bf0449d2b465f44eb3ad222e359f7b94cf1230fad8bd224279160d0ed'}, '114': {'image': 'swebench/sweb.eval.x86_64.alibaba-fusion_1776_next-114@sha256:46160fde3919dd29b54f7926e40f8c3f39d789299c0ab37e37a8fa891d9ba838', 'config': 'sha256:7681a0aaf853b64a83b12b2a63ac811410572aedf3fbd40cf42ef63c96b46013', 'base': '8f9bf8ee9b92d97e8d5a54e90343ee239c2ba350', 'gold': 'f418e4e614d213a6d73746dbd947c8d66b369656ac64ab837401b59cec7c0d95', 'dockerfile': '8f894a7c4e9dfe09ee1e8a1d60a843762fb17703724d0b28ae29c94dde33fa5a'}, '3345': {'image': 'swebench/sweb.eval.x86_64.alibaba-fusion_1776_next-3345@sha256:b4f25cd3480ca553d7728be1856f74e6f0fa523df75838d442fd1ded127175f1', 'config': 'sha256:9f7dfff31cd8b25641e9ca3dff439e9c36d50c2dafb7fe612e0b3cf6238d6b25', 'base': 'adeb9f69430c4c018bd8676512c25875d0324988', 'gold': '58b1fea32656af32859c7ecfafe8c5f940d24f5a0c58ff641a8032273b32a92b', 'dockerfile': 'ac0374775bb9563af5d9121c7a80ff7e317a924cdd1816a8b9f9d7b861682a56'}}
+          i=os.environ['CASE_ID']
+          a=allowlist[i]
+          src='8d3ed32f37af9ceb8b5778b92a0088384ed057d4'
+          sha=lambda d:hashlib.sha256(d).hexdigest()
+          def call(argv,**kw):return subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=900,**kw).stdout
+          def read(name):
+              url=f'https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/{src}/tasks/alibaba-fusion__next-{i}/{name}'
+              with urllib.request.urlopen(url,timeout=30) as f:return f.read()
+          gold=read('gold.patch');dockerfile=read('Dockerfile')
+          assert sha(gold)==a['gold'] and sha(dockerfile)==a['dockerfile']
+          call(['docker','pull','--platform','linux/amd64',a['image']])
+          im=json.loads(call(['docker','image','inspect',a['image']]))[0]
+          assert im['Id']==a['config'] and im['Architecture']=='amd64' and im['Os']=='linux'
+          assert a['image'] in im['RepoDigests']
+          with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as d:
+              pp=pathlib.Path(d)/'gold.patch';pp.write_bytes(gold);pp.chmod(0o444)
+              container=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--pids-limit','128','--memory','1024m','--tmpfs','/tmp:rw,nosuid,nodev,noexec','--mount',f'type=bind,source={pp},target=/tmp/official.patch,readonly','--entrypoint','/bin/bash',a['image'],'-c']
+              g='git -c safe.directory=/testbed -C /testbed'
+              def probe(cmd):
+                  p=subprocess.run(container+[cmd],capture_output=True,timeout=60)
+                  return p
+              head=probe(g+' rev-parse HEAD');assert head.returncode==0 and head.stdout.decode().strip()==a['base']
+              base=probe(g+' show HEAD:package.json');image=probe('cat /testbed/package.json')
+              assert base.returncode==image.returncode==0
+              def dependencies(raw):
+                  pkg=json.loads(raw);return {k:pkg.get(k,{}) for k in ['dependencies','devDependencies','peerDependencies','optionalDependencies']}
+              b=dependencies(base.stdout);v=dependencies(image.stdout)
+              drift={k:{n:{'head':b[k].get(n),'image':v[k].get(n)} for n in sorted(set(b[k])|set(v[k])) if b[k].get(n)!=v[k].get(n)} for k in b}
+              def check(extra=''):
+                  p=probe(g+' apply --check '+extra+' /tmp/official.patch')
+                  err=p.stderr.decode(errors='replace')
+                  return {'rc':p.returncode,'package_manifest_error':any('package.json' in ln and ('patch failed' in ln or 'does not apply' in ln) for ln in err.splitlines()),'context_error':'does not apply' in err,'error_sha256':sha(p.stderr)}
+              changed=probe(g+' diff --name-only HEAD');assert changed.returncode==0
+              tree=probe(g+' rev-parse HEAD^{tree}');assert tree.returncode==0
+              result={'scope':'read_only_original_pin_no_execution_of_project_tests_no_score','task':i,'base':a['base'],'base_tree':tree.stdout.decode().strip(),'image':a['image'],'config':a['config'],'gold_sha256':sha(gold),'dockerfile_sha256':sha(dockerfile),'head_package_sha256':sha(base.stdout),'image_package_sha256':sha(image.stdout),'dependency_drift':drift,'changed_tracked_paths':changed.stdout.decode().splitlines(),'all_patch':check(),'package_only':check('--include=package.json'),'other_files':check('--exclude=package.json')}
+              print('PREFLIGHT_SUMMARY '+json.dumps(result,sort_keys=True),flush=True)
+          PYCODE
