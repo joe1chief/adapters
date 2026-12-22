@@ -1,0 +1,37 @@
+name: Fusion Next 2131 frozen image patch preflight
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-next-2131-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  read-only-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check official source patch against pinned image without running tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          image='swebench/sweb.eval.x86_64.alibaba-fusion_1776_next-2131@sha256:8cde472473a0db5df721fc4693b5bd0dc1056bd600d63ce66b7c9392cfdc84ed'
+          curl -fsSL --max-time 40 'https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/8d3ed32f37af9ceb8b5778b92a0088384ed057d4/tasks/alibaba-fusion__next-2131/gold.patch' -o "$work/gold.patch"
+          echo '465efd6008aa18069e7ace69c89130756501ff5895daa0fbaa4b03d64d3e2d07  '"$work/gold.patch" | sha256sum -c -
+          docker pull --platform linux/amd64 "$image"
+          test "$(docker image inspect "$image" --format '{{.Id}}')" = 'sha256:9d54d336315c6645bd9bf6ba1695e6d0b828d1442b9a0ef6ff538c3c9ee7fdbf'
+          docker run --rm -i --read-only --network none --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,source=$work/gold.patch,target=/official.patch,readonly" --entrypoint /usr/bin/python3 "$image" - <<'PY'
+          import hashlib,json,subprocess,pathlib
+          def git(*args): return subprocess.run(['git','-c','safe.directory=/testbed','-C','/testbed',*args],capture_output=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          base=git('rev-parse','HEAD')
+          assert base.returncode==0 and base.stdout.strip()==b'989566cebf2169bd23f8bd142677dc006a59b6ad'
+          head=git('show','HEAD:package.json');assert head.returncode==0
+          live=pathlib.Path('/testbed/package.json').read_bytes()
+          def dep(b):return json.loads(b).get('dependencies',{}).get('lodash.clonedeep')
+          def check(*args):
+              p=git('apply','--check',*args,'/official.patch')
+              return {'rc':p.returncode,'context_error':b'patch does not apply' in p.stderr,'package_manifest_error':b'package.json' in p.stderr}
+          out={'scope':'read_only_patch_preflight_no_tests_no_score','base':base.stdout.decode().strip(),'head_package_sha256':sha(head.stdout),'image_package_sha256':sha(live),'head_clone_dependency':dep(head.stdout),'image_clone_dependency':dep(live),'all_patch':check(),'package_only':check('--include=package.json'),'other_files':check('--exclude=package.json'),'installed_clone_dependency':json.loads(pathlib.Path('/testbed/node_modules/lodash.clonedeep/package.json').read_bytes()).get('version')}
+          print('PREFLIGHT_SUMMARY '+json.dumps(out,sort_keys=True))
+          PY
