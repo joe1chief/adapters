@@ -1,0 +1,492 @@
+name: Multimodal Harbor 0.30.0 Carbon ACE offline candidate 8469 and 8720 suite-load proof
+on:
+  push:
+    branches: [validation/harbor-native-20261219]
+    paths: [.github/workflows/harbor-mm-v030-carbon-ace-suite-load-proof.yml]
+permissions:
+  contents: read
+jobs:
+  multimodal-carbon-native:
+    name: Carbon ${{ matrix.id }} native controls
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        id: ["8469", "8720"]
+    timeout-minutes: 75
+    steps:
+      - name: Check out exact adapter commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: joe1chief/adapters
+          ref: 6194d94fe01599e8cb9a6a3e31ac9ed595916071
+          path: adapter-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Check out exact Harbor v0.30.0 commit
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: harbor-framework/harbor
+          ref: 90994b2f24c3f680e5e51fa583fbdd9ba691a480
+          path: harbor-source
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Carbon exact-adapter oracle and no-op
+        shell: bash
+        env:
+          FROZEN_CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE:?}"
+          export GROMMET_PRIVATE_DIR="$(mktemp -d "${RUNNER_TEMP:?}/carbon-frozen.XXXXXXXX")"
+          trap 'rm -rf -- "$GROMMET_PRIVATE_DIR"' EXIT
+          python3 - <<'PY'
+          import re,hashlib,json,os,pathlib,tomllib,platform,shutil,subprocess,time,urllib.request
+          P=pathlib.Path
+          start=time.monotonic();private=P(os.environ['GROMMET_PRIVATE_DIR'])
+          adapter='6194d94fe01599e8cb9a6a3e31ac9ed595916071';harbor='90994b2f24c3f680e5e51fa583fbdd9ba691a480';source='8d3ed32f37af9ceb8b5778b92a0088384ed057d4'
+          allowlist={"8469":{"image":"swebench/sweb.eval.x86_64.carbon-design-system_1776_carbon-8469@sha256:ecc0ae74327077379f4aa8e02697ea8d30e5b0650616b884b25929c8a873574b","config":"sha256:8f73c675377232f72d405d16180a10fef796686b2ba23444f7b7539cf907b243","index":"sha256:61a44e04a91c157a86651992315a0c08d8439611429ceffff5a15a65ff623788","inputs":{"Dockerfile":"9e3c92b89cf0cd5018708618bed003b49582195cb8c80e02b06bcba9820c3174","eval.sh":"c7312a23d1c989b2e295e2eacc727843cf545923f02addf1492f0942e33b1737","gold.patch":"093be95d641247a9d81bbbd7517dfc616f172bdf650e8589977d84f8abf380bf","problem_assets/0-114999773-7339f200-9ea2-11eb-9802-89c68faa081a.gif":"893650ad9ca374f34c8815716e84cf5d057d1a703eb939ead41fab81b260fdd9","problem_assets/codesandbox/package.json":"dd9fcb54faeaf72c9896c6f2c41e047eba85e2befade3c1c5eba132098314e0c","problem_assets/codesandbox/public/index.html":"0ba00603be8e91df560a3b322fffcf3b45a7119fb2a612b65d867e44dbf38f15","problem_assets/codesandbox/src/App.js":"531a4e67cc88b085e594243d9eafb688688877328cea8a3787b1fae41c40eac6","problem_assets/codesandbox/src/App.scss":"421ea41314dd63dfa3e1752675847c1b92659a0b201eeeaabed1b501f463f202","problem_assets/codesandbox/src/index.js":"5fe5a580ff87c1707e2fb4c8d67820ae1e625206cb3e6316f294c221f4a48df9","problem_statement.md":"c4605204a46bc4e4938c14c4a6465a3e7387366d7a49d8a11ceaa3e17e428333","task.yaml":"dbd4cec32fd7f6ed0ef08a32c8442a4a401cf4aace88afbc39dfe6d7c05c9d1f","test.patch":"299a101ee3c36459ff79d6097a65b4053e15770fea135797ddce01a562702f1e","tests.json":"35574af9be7e5d9f19e5ec3f8b44bcb4dfb7ef37966a7a52f50cce5dadd564ea"},"counts":{"FAIL_TO_PASS":1,"PASS_TO_PASS":161},"files":28,"inventory":"681990c7c4f5741b84dfd2ec7c73ed91f797f4154a962cbacf12eba45fb1debc","id":"8469","base_commit":"14b4dc1010d7ea5bdf54edc92fb4b939065bc02c"},"8720":{"image":"swebench/sweb.eval.x86_64.carbon-design-system_1776_carbon-8720@sha256:909f0319e02e780cad96fa513690f0f6e59aceb88494dcb5c0917086b208dfd6","config":"sha256:6797647d70b74c3f4d74618cf176fb2ae1734e8d4e3d408b96bec3bd5a750531","index":"sha256:bdc2e6deeebc641884dfd7cb811c43542ab5f704c19690d5a63dbc6fad65f5df","inputs":{"Dockerfile":"57a77354295b06fbacc6e63299aff803282794f2725ab0345818840b23f2ef79","eval.sh":"d5c7d9dfb55598724aa9f6d1c1b487d5d42284043281eed341fd3b89f2d21a3c","gold.patch":"84c33e235580447e3066897bf096827e9adc120efa307527459644b7be0a92c6","hints.md":"7911e3d5e22e21b19eff0927fb3e27bb0cb32d60da3679fc20c0a4a11571cb46","problem_assets/0-59313874-8c9b0300-8c67-11e9-97a0-d8089da7a190.png":"8c833c4b35e9b1a5c85b1d0a2691e59b6d6e6fd641b0e71fe3db93a211ed74da","problem_statement.md":"5b78b49c7ca3e7ae0fac3418ab95736f492baa5a2ea710a88b3916c687d096f8","task.yaml":"61b41471d7f4fe587fe9276eb78de62c6a22211bcdb446354f6f684adb4c79f3","test.patch":"08647253ca478e44c0b4440fc01d0c5d050053a253181f9c28be509ea4edb65b","tests.json":"fd00b1309f2b6d4a3416574583d550920281e197a69c8456dbd0479c95bb1762"},"counts":{"FAIL_TO_PASS":1,"PASS_TO_PASS":162},"files":18,"inventory":"475135eed5531e0e363c15bd6eb04ca0a1df1eea1776f19d7f71e56f5137a16e","id":"8720","base_commit":"7be94256475b667bca0ae7ba9193377a4cbe6321"}}
+          cases=[allowlist[os.environ["FROZEN_CASE_ID"]]]
+          summary={'adapter_commit':adapter,'harbor_commit':harbor,'task_source_commit':source,'model_calls':0,'scope':'Carbon two held offline ACE candidates with separate suite-load witness; original official scoring unchanged; not certified official baseline or model parity','attempts':[]}
+          stage='setup'
+          def execute(argv,timeout=120,cwd=None):
+              with (private/'setup.log').open('ab') as f:p=subprocess.run(argv,cwd=cwd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+              if p.returncode:raise RuntimeError('command_nonzero')
+          def manifest_evidence(folder):
+              source='/tmp/harbor-submission/model.patch'
+              expected='artifacts/tmp/harbor-submission/model.patch'
+              manifest=folder/'artifacts/manifest.json'
+              if manifest.is_symlink() or not manifest.is_file():return {'manifest':'missing_or_invalid'}
+              try:
+                  if manifest.stat().st_size>1048576:return {'manifest':'oversize'}
+                  rows=json.loads(manifest.read_bytes())
+                  if not isinstance(rows,list):return {'manifest':'invalid'}
+                  rows=[r for r in rows if isinstance(r,dict) and r.get('source')==source]
+                  if len(rows)!=1:return {'manifest':'valid','row':'missing' if not rows else 'duplicate'}
+                  r=rows[0]
+                  result={'manifest':'valid','row':'unique','status':r.get('status') if r.get('status') in ('ok','failed','empty','skipped') else 'other','type':r.get('type') if r.get('type') in ('file','directory') else 'other','expected_destination':r.get('destination')==expected}
+                  if not result['expected_destination']:return result
+                  p=folder/expected
+                  if not p.resolve().is_relative_to((folder/'artifacts').resolve()) or any(x.is_symlink() for x in (p,*p.parents) if x!=folder and x.is_relative_to(folder)):
+                      result['file']='symlink_or_outside';return result
+                  if not p.is_file():result['file']='missing_or_not_regular';return result
+                  size=p.stat().st_size;result.update(file='regular',bytes=size)
+                  if size<=4194304:result['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+                  return result
+              except (ValueError,OSError,TypeError,RuntimeError):
+                  return {'manifest':'unreadable'}
+          def error_category(info):
+              text=json.dumps(info).lower()
+              if any(x in text for x in ['pull access denied','failed to resolve source metadata','failed to resolve reference']):return 'image_resolution'
+              if 'no space left on device' in text:return 'disk_exhausted'
+              if info.get('exception_type')=='RewardFileNotFoundError':return 'missing_reward'
+              if info.get('exception_type') in ('TimeoutError','VerifierTimeoutError','AgentTimeoutError'):return 'timeout'
+              if 'docker compose' in text and 'build' in text:return 'compose_build'
+              if 'docker compose' in text and 'up' in text:return 'compose_start'
+              return 'unclassified_infrastructure'
+          def sha(p):return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          def ids(kind):
+              cmd=['docker','ps','-aq'] if kind=='containers' else ['docker','image','ls','-q','--no-trunc']
+              return set(subprocess.check_output(cmd,text=True).split())
+          def cleanup_containers(before):
+              for cid in ids('containers')-before:subprocess.run(['docker','rm','-f',cid],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+          initial_disk=shutil.disk_usage('.').free
+          setup_ok=False
+          try:
+              assert platform.machine()=='x86_64' and shutil.disk_usage('.').free>9*1024**3
+              execute(['docker','compose','version'])
+              stage='verify_checkout_sha'
+              for repo_dir,expected in [('adapter-source',adapter),('harbor-source',harbor)]:
+                  observed=subprocess.check_output(['git','-C',repo_dir,'rev-parse','--verify','HEAD'],text=True).strip()
+                  if observed!=expected:raise RuntimeError('unexpected_checkout_commit')
+              summary['exact_checkouts_verified']=True
+              assert not subprocess.check_output(['git','-C','adapter-source','status','--porcelain']).strip()
+              stage='locked_dependencies';execute(['python3','-m','venv','bootstrap']);execute(['bootstrap/bin/pip','install','uv==0.13.9'],120)
+              execute([str(P('bootstrap/bin/uv').resolve()),'sync','--frozen','--no-dev','--python','3.12'],420,'harbor-source')
+              py=str(P('harbor-source/.venv/bin/python').resolve());cli=str(P('harbor-source/.venv/bin/harbor').resolve());summary['harbor_lock_sha256']=sha('harbor-source/uv.lock');assert summary['harbor_lock_sha256']=='e73b396e02ac01413d06be41bf619c283644da122c40b45bd1753504e77fe114';assert subprocess.check_output(['git','hash-object','uv.lock'],cwd='harbor-source',text=True).strip()=='5495e0c25d6f9059a7471284614cdebff1956838';setup_ok=True
+          except Exception as exc:summary['setup_error']={'stage':stage,'error_type':type(exc).__name__}
+          for case in cases:
+              n=case['id'];image=case['image'];case_ok=False;before_images=ids('images') if setup_ok else set()
+              case_summary={'task':n,'image':image,'source_sha256':case['inputs']};summary.setdefault('cases',[]).append(case_summary)
+              try:
+                  if not setup_ok:raise RuntimeError('setup_incomplete')
+                  if time.monotonic()-start>55*60:raise TimeoutError('budget')
+                  if shutil.disk_usage('.').free<7*1024**3:raise OSError('insufficient_disk')
+                  stage='public_inputs';td=P('task-source')/('carbon-design-system__carbon-'+n);td.mkdir(parents=True)
+                  for name,digest in case['inputs'].items():
+                      dest=td/name;dest.parent.mkdir(parents=True,exist_ok=True)
+                      url='https://raw.githubusercontent.com/SWE-bench/swe-bench-multimodal-tasks/'+source+'/tasks/carbon-design-system__carbon-'+n+'/'+name
+                      with urllib.request.urlopen(url,timeout=40) as r:dest.write_bytes(r.read())
+                      assert sha(dest)==digest
+                  stage='generate_exact_adapter';env=dict(os.environ);env['PYTHONPATH']=str(P('adapter-source/src/swebench-multimodal/src').resolve())
+                  with (private/(n+'-generation.log')).open('wb') as f:subprocess.run([py,'-m','swebench_multimodal.main','--source-dir','task-source','--output-dir','generated','--task-ids','carbon-design-system__carbon-'+n],env=env,stdout=f,stderr=f,check=True,timeout=60)
+                  task=P('generated/carbon-design-system-carbon-'+n).resolve();assert task.is_dir()
+                  for generated,original in [('tests/eval.sh','eval.sh'),('solution/gold.patch','gold.patch'),('tests/test.patch','test.patch'),('tests/tests.json','tests.json')]:assert sha(task/generated)==case['inputs'][original]
+                  for public_asset in (f for f in case['inputs'] if f.startswith('problem_assets/')):
+                      assert sha(task/public_asset)==sha(task/'environment'/public_asset)==case['inputs'][public_asset]
+                  stage='verify_uninstrumented_generated_task'
+                  files=list(task.rglob('*'))
+                  stage='generated_inventory_has_no_symlinks'
+                  assert not any(p.is_symlink() for p in files)
+                  regular=sorted((p for p in files if p.is_file()),key=lambda p:p.relative_to(task).as_posix())
+                  inventory=''.join(sha(p)+'  ./'+p.relative_to(task).as_posix()+'\n' for p in regular)
+                  case_summary['generated_inventory_sha256']=hashlib.sha256(inventory.encode('utf-8')).hexdigest()
+                  case_summary['generated_regular_files']=len(regular)
+                  stage='generated_inventory_file_count'
+                  assert len(regular)==case['files']
+                  stage='generated_inventory_digest'
+                  assert case_summary['generated_inventory_sha256']==case['inventory']
+                  generated_hashes={rel:sha(task/rel) for rel in (
+                      'environment/Dockerfile','environment/snapshot-and-collect.sh','task.toml',
+                      'tests/test.sh','tests/apply_submission.py','tests/grade.py','tests/upstream.py')}
+                  stage='generated_base_image_reference'
+                  assert (task/'environment/Dockerfile').read_text().splitlines()[0]=='FROM '+image.split('@',1)[0]+':latest'
+                  stage='original_task_yaml_digest'
+                  assert sha(td/'task.yaml')==case['inputs']['task.yaml']
+                  case_summary['clean_generated_file_sha256']=generated_hashes
+                  task_config=tomllib.loads((task/'task.toml').read_text())
+                  stage='generated_verifier_settings'
+                  assert task_config['verifier']['environment_mode']=='separate' and task_config['verifier']['network_mode']=='no-network'
+                  stage='generated_submission_artifact'
+                  assert task_config['artifacts']==['/tmp/harbor-submission/model.patch']
+                  case_summary['task_toml_sha256']=sha(task/'task.toml')
+                  stage='pull_fixed_image';execute(['docker','pull','--platform','linux/amd64',image],420)
+                  detail=json.loads(subprocess.check_output(['docker','image','inspect',image],text=True))[0];assert detail['Architecture']=='amd64' and detail['Os']=='linux' and detail['Id']==case['config'];case_summary['image_id']=detail['Id']
+                  base_layers=detail['RootFS']['Layers'];assert base_layers
+                  execute(['docker','tag',image,image.split('@',1)[0]+':latest'])
+                  case_summary['free_bytes_after_pull']=shutil.disk_usage('.').free
+                  stage='stage_verifier_only_ace_candidate'
+                  import base64
+                  case_summary['candidate_mode']='ace_offline_separate_ledger'
+                  case_summary['original_test_sh_sha256']=generated_hashes['tests/test.sh']
+                  case_summary['original_eval_sha256']=sha(task/'tests/eval.sh')
+                  case_summary['ace_source_proposal_commit']='298f8aea4f5621e41028d5f19b5b81b36d252e5a'
+                  pins={'ace-node.js': '7d15e331ff61d00bb4688c4cc0ec1cda91d0e9d023c49a0ad66210d9d4cfad88', 'ace.js': '49fd0b40371078288a3b0ba7efefba4db7c055e69a31d5657e0bd8bac50e1353'}
+                  new_files={}
+                  for file,pin in pins.items():
+                      dest=task/'tests'/file
+                      with urllib.request.urlopen('https://cdn.jsdelivr.net/npm/accessibility-checker-engine@3.1.0/'+file,timeout=35) as stream:
+                          payload=stream.read(4000000)
+                      assert len(payload)<4000000 and hashlib.sha256(payload).hexdigest()==pin
+                      dest.write_bytes(payload)
+                      new_files[file]=pin
+                  for file,encoded in {'ace-serve.py': 'ZnJvbSBodHRwLnNlcnZlciBpbXBvcnQgQmFzZUhUVFBSZXF1ZXN0SGFuZGxlciwgVGhyZWFkaW5nSFRUUFNlcnZlcgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCnJvb3QgPSBQYXRoKF9fZmlsZV9fKS5wYXJlbnQKYXJjaGl2ZSA9ICIvYXJjaGl2ZXMvMjAyMC4xMC4wNy9qcy8iCnJvdXRlcyA9IHsKICAgICIvYXJjaGl2ZXMuanNvbiI6ICgiYXBwbGljYXRpb24vanNvbiIsIGpzb24uZHVtcHMoW3siaWQiOiIwN09jdDIwMjAiLCJuYW1lIjoiMDcgT2N0b2JlciAyMDIwIERlcGxveW1lbnQgKElCTSA3LjIpIiwidmVyc2lvbiI6IjMuMS4wIiwicGF0aCI6Ii9hcmNoaXZlcy8yMDIwLjEwLjA3IiwiaGlkZGVuIjpUcnVlfV0pLmVuY29kZSgpLCAiYXJjaGl2ZV9pbmRleCIpLAogICAgYXJjaGl2ZSsiYWNlLW5vZGUuanMiOiAoImFwcGxpY2F0aW9uL2phdmFzY3JpcHQiLCAocm9vdC8iYWNlLW5vZGUuanMiKS5yZWFkX2J5dGVzKCksICJub2RlX2VuZ2luZSIpLAogICAgYXJjaGl2ZSsiYWNlLmpzIjogKCJhcHBsaWNhdGlvbi9qYXZhc2NyaXB0IiwgKHJvb3QvImFjZS5qcyIpLnJlYWRfYnl0ZXMoKSwgImJyb3dzZXJfZW5naW5lIiksCn0KY2xhc3MgSGFuZGxlcihCYXNlSFRUUFJlcXVlc3RIYW5kbGVyKToKICAgIGRlZiBsb2dfbWVzc2FnZShzZWxmLCAqXyk6IHBhc3MKICAgIGRlZiBkb19HRVQoc2VsZik6CiAgICAgICAgcm91dGUgPSByb3V0ZXMuZ2V0KHNlbGYucGF0aC5zcGxpdCgiPyIsMSlbMF0pCiAgICAgICAgaWYgbm90IHJvdXRlOgogICAgICAgICAgICBzZWxmLnNlbmRfZXJyb3IoNDA0KQogICAgICAgICAgICByZXR1cm4KICAgICAgICBtaW1lLCBkYXRhLCBsYWJlbCA9IHJvdXRlCiAgICAgICAgc2VsZi5zZW5kX3Jlc3BvbnNlKDIwMCkKICAgICAgICBzZWxmLnNlbmRfaGVhZGVyKCJDb250ZW50LVR5cGUiLG1pbWUpCiAgICAgICAgc2VsZi5zZW5kX2hlYWRlcigiQ29udGVudC1MZW5ndGgiLHN0cihsZW4oZGF0YSkpKQogICAgICAgIHNlbGYuZW5kX2hlYWRlcnMoKQogICAgICAgIHNlbGYud2ZpbGUud3JpdGUoZGF0YSkKICAgICAgICBwcmludChsYWJlbCwgZmx1c2g9VHJ1ZSkKCndpdGggVGhyZWFkaW5nSFRUUFNlcnZlcigoIjEyNy4wLjAuMSIsMTgwODApLEhhbmRsZXIpIGFzIGh0dHA6CiAgICBodHRwLnNlcnZlX2ZvcmV2ZXIoKQo=', 'ace-run.sh': 'IyEvYmluL2Jhc2gKc2V0IC1ldQp0bXA9JChta3RlbXAgLWQgL3RtcC9oYXJib3ItYWNlLWNhbmRpZGF0ZS5YWFhYWFhYWCkKY3AgLXAgLS0gLmFjaGVja2VyLnltbCAiJHRtcC9iYXNlbGluZS55bWwiCnBpZD0iIgpjbGVhbnVwKCkgewogIGlmIFtbIC1uICIkcGlkIiBdXTsgdGhlbgogICAga2lsbCAiJHBpZCIgMj4vZGV2L251bGwgfHwgdHJ1ZQogICAgd2FpdCAiJHBpZCIgMj4vZGV2L251bGwgfHwgdHJ1ZQogIGZpCiAgY3AgLXAgLS0gIiR0bXAvYmFzZWxpbmUueW1sIiAuYWNoZWNrZXIueW1sCiAgZm9yIGxhYmVsIGluIGFyY2hpdmVfaW5kZXggbm9kZV9lbmdpbmUgYnJvd3Nlcl9lbmdpbmU7IGRvCiAgICBjb3VudD0kKGdyZXAgLWNGeCAiJGxhYmVsIiAiJHRtcC9yZXF1ZXN0cyIgfHwgdHJ1ZSkKICAgIHByaW50ZiAnQUNFX0xPQ0FMX1JFQ0VJUFQgJXM9JXNcbicgIiRsYWJlbCIgIiRjb3VudCIKICBkb25lCiAgcm0gLXJmIC0tICIkdG1wIgp9CnRyYXAgY2xlYW51cCBFWElUCmdyZXAgLXF4ICdydWxlQXJjaGl2ZTogMDdPY3QyMDIwJyAuYWNoZWNrZXIueW1sCnB5dGhvbjMgLUkgL3Rlc3RzL2FjZS1zZXJ2ZS5weSA+IiR0bXAvcmVxdWVzdHMiIDI+IiR0bXAvc2VydmUuZXJyIiAmCnBpZD0kIQojIFJlYWRpbmVzcyBtZWFzdXJlZCBsb2NhbGx5IHdpdGhvdXQgZmV0Y2hpbmcgYW55IGNvdW50ZWQgYXJ0aWZhY3QuCnB5dGhvbjMgLUkgLSA8PCdQWV9SRUFEWScKaW1wb3J0IHNvY2tldCwgdGltZQpmb3IgbiBpbiByYW5nZSg1MCk6CiAgICB0cnk6CiAgICAgICAgd2l0aCBzb2NrZXQuY3JlYXRlX2Nvbm5lY3Rpb24oKCIxMjcuMC4wLjEiLDE4MDgwKSx0aW1lb3V0PTAuMik6CiAgICAgICAgICAgIGJyZWFrCiAgICBleGNlcHQgT1NFcnJvcjoKICAgICAgICB0aW1lLnNsZWVwKDAuMSkKZWxzZToKICAgIHJhaXNlIFN5c3RlbUV4aXQoIkFDRV9MT09QQkFDS19VTkFWQUlMQUJMRSIpClBZX1JFQURZCnByaW50ZiAnJXNcbicgJ2N1c3RvbVJ1bGVTZXJ2ZXI6IHRydWUnICdydWxlUGFjazogaHR0cDovLzEyNy4wLjAuMToxODA4MC9hcmNoaXZlcy8yMDIwLjEwLjA3L2pzJyAncnVsZVNlcnZlcjogaHR0cDovLzEyNy4wLjAuMToxODA4MCcgPj4gLmFjaGVja2VyLnltbApleHBvcnQgTk9fUFJPWFk9IiR7Tk9fUFJPWFk6KyR7Tk9fUFJPWFl9LH0xMjcuMC4wLjEsbG9jYWxob3N0IiBub19wcm94eT0iJHtub19wcm94eTorJHtub19wcm94eX0sfTEyNy4wLjAuMSxsb2NhbGhvc3QiCnNldCArZQpiYXNoIC90ZXN0cy9ldmFsLnNoCm9yaWdpbmFsX3N0YXR1cz0kPwpweXRob24zIC1JIC90ZXN0cy9qZXN0LXJlZ2lzdHJ5LnB5ICIkdG1wIiA+L2Rldi9udWxsIDI+JjEKZXhpdCAiJG9yaWdpbmFsX3N0YXR1cyIK', 'jest-registry.py': 'aW1wb3J0IGhhc2hsaWIsIGpzb24sIHBhdGhsaWIsIHJlLCBzaGxleCwgc3VicHJvY2Vzcywgc3lzClA9cGF0aGxpYi5QYXRoCnJvb3Q9UCgiL3Rlc3RiZWQiKQpvdXQ9UCgiL2xvZ3MvdmVyaWZpZXIvamVzdC1yZWdpc3RyeS1wcm9vZi5qc29uIikKdG1wPVAoc3lzLmFyZ3ZbMV0pCmNhc2VzPWpzb24ubG9hZHMoIntcIjg0NjlcIjp7XCJzZWxlY3RvcnNcIjpbXCJwYWNrYWdlcy9yZWFjdC9cIixcInBhY2thZ2VzL3JlYWN0L3NyYy9jb21wb25lbnRzL1RvZ2dsZVwiLFwicGFja2FnZXMvcmVhY3Qvc3JjL2NvbXBvbmVudHMvVG9nZ2xlL1RvZ2dsZS10ZXN0LmpzXCJdLFwicGF0aFwiOlwicGFja2FnZXMvcmVhY3Qvc3JjL2NvbXBvbmVudHMvVG9nZ2xlL25leHQvVG9nZ2xlLXRlc3QuanNcIixcImltcG9ydFwiOlwiLi9Ub2dnbGVcIixcImV4cGVjdGVkXCI6W1wiVG9nZ2xlIHJlbmRlcnMgYXMgZXhwZWN0ZWQgYnV0dG9uIGFuZCBsYWJlbCBpZHMgc2hvdWxkIG1hdGNoXCIsXCJUb2dnbGUgcmVuZGVycyBhcyBleHBlY3RlZCByZW5kZXJzIGxhYmVsQSB3aGVuIHVuY2hlY2tlZFwiLFwiVG9nZ2xlIHJlbmRlcnMgYXMgZXhwZWN0ZWQgcmVuZGVycyBsYWJlbEIgd2hlbiBjaGVja2VkXCIsXCJUb2dnbGUgcmVuZGVycyBhcyBleHBlY3RlZCBzdXBwb3J0cyBhZGRpdGlvbmFsIGNzcyBjbGFzcyBuYW1lc1wiLFwiVG9nZ2xlIHJlbmRlcnMgYXMgZXhwZWN0ZWQgc3VwcG9ydHMgc20gc2l6ZVwiLFwiVG9nZ2xlIHJlbmRlcnMgYXMgZXhwZWN0ZWQgc3VwcG9ydHMgdG8gdXNlIHRvcCBsYWJlbCBhcyBzaWRlIGxhYmVsXCIsXCJUb2dnbGUgYmVoYXZlcyBhcyBleHBlY3RlZCBzdXBwb3J0cyB0byBiZSBkaXNhYmxlZFwiLFwiVG9nZ2xlIGJlaGF2ZXMgYXMgZXhwZWN0ZWQgY2FuIGJlIGNvbnRyb2xsZWQgd2l0aCBwcm9wcy50b2dnbGVkXCIsXCJUb2dnbGUgZW1pdHMgZXZlbnRzIGFzIGV4cGVjdGVkIHBhc3NlcyBhbG9uZyBwcm9wcy5vbkNsaWNrIHRvIGJ1dHRvblwiLFwiVG9nZ2xlIGVtaXRzIGV2ZW50cyBhcyBleHBlY3RlZCBlbWl0cyBwcm9wcy5vblRvZ2dsZSB3aGVuIHRvZ2dsZWQgYW5kIHBhc3NlcyBjdXJyZW50IHN0YXRlXCJdLFwic2VsZWN0ZWRcIjpbdHJ1ZSx0cnVlLGZhbHNlXX0sXCI4NzIwXCI6e1wic2VsZWN0b3JzXCI6W1wicGFja2FnZXMvcmVhY3QvXCIsXCJwYWNrYWdlcy9yZWFjdC9zcmMvXCIsXCJwYWNrYWdlcy9yZWFjdC9zcmMvY29tcG9uZW50cy9Qcm9ncmVzc0Jhci9Qcm9ncmVzc0Jhci10ZXN0LmpzXCJdLFwicGF0aFwiOlwicGFja2FnZXMvcmVhY3Qvc3JjL2NvbXBvbmVudHMvUHJvZ3Jlc3NCYXIvUHJvZ3Jlc3NCYXItdGVzdC5qc1wiLFwiaW1wb3J0XCI6XCIuL1Byb2dyZXNzQmFyXCIsXCJleHBlY3RlZFwiOltcIlByb2dyZXNzQmFyIHJlbmRlcnMgYXMgZXhwZWN0ZWQgcHJvZ3Jlc3MgYmFyIGFuZCBsYWJlbCBpZHMgbWF0Y2hcIixcIlByb2dyZXNzQmFyIHJlbmRlcnMgYXMgZXhwZWN0ZWQgcmVuZGVycyBoZWxwZXIgdGV4dCB3aGVuIHBhc3NlZFwiLFwiUHJvZ3Jlc3NCYXIgcmVuZGVycyBhcyBleHBlY3RlZCBzdGlsbCByZW5kZXJzIGFjY2Vzc2libGUgd2hlbiBoaWRlTGFiZWwgaXMgcGFzc2VkXCIsXCJQcm9ncmVzc0JhciByZW5kZXJzIGFzIGV4cGVjdGVkIHJlbmRlcnMgYXMgaW5kZXRlcm1pbmF0ZSB3aGVuIG5vIHZhbHVlIGlzIHBhc3NlZFwiLFwiUHJvZ3Jlc3NCYXIgcmVuZGVycyBhcyBleHBlY3RlZCBzZXRzIGFyaWEtdmFsdWVub3cgY29ycmVjdGx5XCIsXCJQcm9ncmVzc0JhciByZW5kZXJzIGFzIGV4cGVjdGVkIHNldHMgYXJpYS12YWx1ZW1heCBjb3JyZWN0bHlcIixcIlByb2dyZXNzQmFyIHJlbmRlcnMgYXMgZXhwZWN0ZWQgc3VwcG9ydHMgYWRkaXRpb25hbCBjc3MgY2xhc3MgbmFtZXNcIixcIlByb2dyZXNzQmFyIGJlaGF2ZXMgYXMgZXhwZWN0ZWQgbGltaXRzIHZhbHVlIHRvIG1heFwiLFwiUHJvZ3Jlc3NCYXIgYmVoYXZlcyBhcyBleHBlY3RlZCBlbnN1cmVzIGEgcG9zaXRpdmUgdmFsdWVcIl0sXCJzZWxlY3RlZFwiOlt0cnVlLHRydWUsdHJ1ZV19fSIpCmV2YWxfcD1QKCIvdGVzdHMvZXZhbC5zaCIpCnNvdXJjZV9oYXNoPWhhc2hsaWIuc2hhMjU2KGV2YWxfcC5yZWFkX2J5dGVzKCkpLmhleGRpZ2VzdCgpCmlkcz17ImM3MzEyYTIzZDFjOTg5YjJlMjk1ZTJlYWNjNzI3ODQzY2Y1NDU5MjNmMDJhZGRmMTQ5MmYwOTQyZTMzYjE3MzciOiI4NDY5IiwiZDVjN2Q5ZGZiNTU1OTg3MjRhYTlmNmQxYzFiNDg3ZDVkNDIyODQwNDMyODFlZWQzNDFmZDNiODlmMmQyMWEzYyI6Ijg3MjAifQpkZWYgZGlnZXN0KGl0ZW1zKToKICAgIHJldHVybiBoYXNobGliLnNoYTI1Nihqc29uLmR1bXBzKHNvcnRlZChpdGVtcyksc2VwYXJhdG9ycz0oIiwiLCI6IiksZW5zdXJlX2FzY2lpPVRydWUpLmVuY29kZSgpKS5oZXhkaWdlc3QoKQpyZWNlaXB0PXsic3RhdHVzIjoiaW52YWxpZCIsIm9yaWdpbmFsX2V2YWxfc2hhMjU2Ijpzb3VyY2VfaGFzaH0KdHJ5OgogICAgdGlkPWlkc1tzb3VyY2VfaGFzaF0KICAgIGNhc2U9Y2FzZXNbdGlkXQogICAgcmVjZWlwdFsidGFzayJdPXRpZAogICAgb2ZmaWNpYWw9ZXZhbF9wLnJlYWRfdGV4dCgpCiAgICBzZWxlY3Rvcl9saW5lPSIgOyAiLmpvaW4oInlhcm4gdGVzdCAtLW1heFdvcmtlcnM9NCAiK3ggZm9yIHggaW4gY2FzZVsic2VsZWN0b3JzIl0pCiAgICBhc3NlcnQgb2ZmaWNpYWwuY291bnQoc2VsZWN0b3JfbGluZSk9PTEKICAgICMgT25seSBpbiB0aGUgc3VwcGxlbWVudGFyeSBvYnNlcnZhdGlvbiBjb3B5LCBhZGQgcmVwb3J0ZXIgb3V0cHV0IG9wdGlvbnM7CiAgICAjIHJldGFpbiBleGFjdCB1cHN0cmVhbSBwYXRjaCBhcHBsaWNhdGlvbiwgc2VsZWN0b3JzLCBleGVjdXRpb24gYW5kIGNsZWFudXAuCiAgICAjIE5ldmVyIGNoYW5nZSAvdGVzdHMvZXZhbC5zaCBvciBpdHMgc2NvcmVkIG91dHB1dC4KICAgIHJlcG9ydHM9W3RtcC8oImplc3QtcmVnaXN0cnktIitzdHIoaSkrIi5qc29uIikgZm9yIGkgaW4gcmFuZ2UoMyldCiAgICB2ZXJzaW9uX2ZpbGU9dG1wLyJqZXN0LXZlcnNpb24udHh0IgogICAgcmVwbGFjZW1lbnQ9Im5vZGUgLXAgXCJyZXF1aXJlKCdqZXN0L3BhY2thZ2UuanNvbicpLnZlcnNpb25cIiA+ICIrc2hsZXgucXVvdGUoc3RyKHZlcnNpb25fZmlsZSkpKyJcbiIrIiA7ICIuam9pbigieWFybiB0ZXN0IC0tbWF4V29ya2Vycz00ICIrc2VsKyIgLS1qc29uIC0tb3V0cHV0RmlsZT0iK3NobGV4LnF1b3RlKHN0cihkZXN0KSkgZm9yIHNlbCxkZXN0IGluIHppcChjYXNlWyJzZWxlY3RvcnMiXSxyZXBvcnRzKSkKICAgIGNvcHk9dG1wLyJyZWdpc3RyeS1vYnNlcnZhdGlvbi5zaCIKICAgIGNvcHkud3JpdGVfdGV4dChvZmZpY2lhbC5yZXBsYWNlKHNlbGVjdG9yX2xpbmUscmVwbGFjZW1lbnQsMSkpCiAgICB3aXRoICh0bXAvInJlZ2lzdHJ5LW9ic2VydmF0aW9uLmxvZyIpLm9wZW4oIndiIikgYXMgZjoKICAgICAgICBwcm9jPXN1YnByb2Nlc3MucnVuKFsiYmFzaCIsc3RyKGNvcHkpXSxjd2Q9cm9vdCxzdGRvdXQ9ZixzdGRlcnI9c3VicHJvY2Vzcy5TVERPVVQsdGltZW91dD0xMDAwKQogICAgYXNzZXJ0IGhhc2hsaWIuc2hhMjU2KGV2YWxfcC5yZWFkX2J5dGVzKCkpLmhleGRpZ2VzdCgpPT1zb3VyY2VfaGFzaAogICAgYXNzZXJ0IHZlcnNpb25fZmlsZS5yZWFkX3RleHQoKS5zdHJpcCgpPT0iMjYuMC4xIgogICAgcmVjZWlwdFsiamVzdF92ZXJzaW9uIl09IjI2LjAuMSIKICAgIHJlY2VpcHRbIm9ic2VydmF0aW9uYWxfZXhpdCJdPXByb2MucmV0dXJuY29kZQogICAgcmVjZWlwdFsiaW52b2NhdGlvbnMiXT1bXQogICAgZm9yIGksKHNlbGVjdG9yLGRhdGEpIGluIGVudW1lcmF0ZSh6aXAoY2FzZVsic2VsZWN0b3JzIl0scmVwb3J0cykpOgogICAgICAgIGFzc2VydCBkYXRhLmlzX2ZpbGUoKSBhbmQgbm90IGRhdGEuaXNfc3ltbGluaygpIGFuZCBkYXRhLnN0YXQoKS5zdF9zaXplPD0zMioxMDI0KjEwMjQKICAgICAgICBkb2M9anNvbi5sb2FkcyhkYXRhLnJlYWRfYnl0ZXMoKSkKICAgICAgICByb3dzPVtdOyBzdWl0ZXM9W107IHRhcmdldD1bXQogICAgICAgIHNlZW49c2V0KCkKICAgICAgICBmb3Igc3VpdGUgaW4gZG9jWyJ0ZXN0UmVzdWx0cyJdOgogICAgICAgICAgICBuYW1lPVAoc3VpdGVbIm5hbWUiXSkucmVsYXRpdmVfdG8ocm9vdCkuYXNfcG9zaXgoKQogICAgICAgICAgICBhc3NlcnQgbmFtZSBub3QgaW4gc2VlbgogICAgICAgICAgICBzZWVuLmFkZChuYW1lKQogICAgICAgICAgICBzdWl0ZXMuYXBwZW5kKG5hbWUpCiAgICAgICAgICAgIGlmIG5hbWU9PWNhc2VbInBhdGgiXToKICAgICAgICAgICAgICAgICMgRXhhY3Qgc2VsZWN0ZWQgc3VpdGUsIG5vdCBqdXN0IGNvdW50LiBQcmVzZXJ2ZSBvbmx5IHRhc2stc3BlY2lmaWMKICAgICAgICAgICAgICAgICMgYXNzZXJ0aW9ucyBhbmQgYSBib29sZWFuIGZvciB0aGUgZXhhY3QgbWlzc2luZyBsb2NhbCBpbXBvcnQuCiAgICAgICAgICAgICAgICBtZXNzYWdlPXN1aXRlLmdldCgibWVzc2FnZSIpIG9yICIiCiAgICAgICAgICAgICAgICBtaXNzaW5nPSgiQ2Fubm90IGZpbmQgbW9kdWxlICciK2Nhc2VbImltcG9ydCJdKyInIGZyb20iIGluIG1lc3NhZ2UgYW5kIFAobmFtZSkubmFtZSBpbiBtZXNzYWdlKQogICAgICAgICAgICAgICAgdGFyZ2V0LmFwcGVuZCh7InN0YXR1cyI6c3VpdGVbInN0YXR1cyJdLCJleHBlY3RlZF9sb2NhbF9pbXBvcnRfZmFpbHVyZSI6bWlzc2luZywiYXNzZXJ0aW9ucyI6c29ydGVkKChyWyJmdWxsTmFtZSJdLHJbInN0YXR1cyJdKSBmb3IgciBpbiBzdWl0ZVsiYXNzZXJ0aW9uUmVzdWx0cyJdKX0pCiAgICAgICAgICAgIGVsc2U6CiAgICAgICAgICAgICAgICBmb3Igcm93IGluIHN1aXRlWyJhc3NlcnRpb25SZXN1bHRzIl06CiAgICAgICAgICAgICAgICAgICAgZnVsbD1yb3dbImZ1bGxOYW1lIl07IGFzc2VydCB0eXBlKGZ1bGwpIGlzIHN0cgogICAgICAgICAgICAgICAgICAgIHJvd3MuYXBwZW5kKChuYW1lLGZ1bGwpKQogICAgICAgIGFzc2VydCBsZW4ocm93cykrc3VtKGxlbih0WyJhc3NlcnRpb25zIl0pIGZvciB0IGluIHRhcmdldCk9PWRvY1sibnVtVG90YWxUZXN0cyJdCiAgICAgICAgYXNzZXJ0IGxlbihzdWl0ZXMpPT1kb2NbIm51bVRvdGFsVGVzdFN1aXRlcyJdCiAgICAgICAgcmVjZWlwdFsiaW52b2NhdGlvbnMiXS5hcHBlbmQoeyJzZWxlY3RvciI6c2VsZWN0b3IsInRlc3RzIjpkb2NbIm51bVRvdGFsVGVzdHMiXSwic3VpdGVzIjpkb2NbIm51bVRvdGFsVGVzdFN1aXRlcyJdLCJjb21tb25fY291bnQiOmxlbihyb3dzKSwiY29tbW9uX3NoYTI1NiI6ZGlnZXN0KHJvd3MpLCJzdWl0ZV9zaGEyNTYiOmRpZ2VzdChzdWl0ZXMpLCJ0YXJnZXQiOnRhcmdldCwicmVwb3J0X3NoYTI1NiI6aGFzaGxpYi5zaGEyNTYoZGF0YS5yZWFkX2J5dGVzKCkpLmhleGRpZ2VzdCgpfSkKICAgIHJlY2VpcHRbInN0YXR1cyJdPSJjb21wbGV0ZSIKZXhjZXB0IEV4Y2VwdGlvbiBhcyBleGM6CiAgICByZWNlaXB0WyJlcnJvcl90eXBlIl09dHlwZShleGMpLl9fbmFtZV9fCm91dC53cml0ZV90ZXh0KGpzb24uZHVtcHMocmVjZWlwdCxzb3J0X2tleXM9VHJ1ZSkrIlxuIikK'}.items():
+                      dest=task/'tests'/file
+                      dest.write_bytes(base64.b64decode(encoded,validate=True))
+                      new_files[file]=sha(dest)
+                  launcher=task/'tests/test.sh'
+                  script=launcher.read_text()
+                  target='bash /tests/eval.sh > /logs/verifier/test_output.log 2>&1'
+                  assert script.count(target)==1
+                  launcher.write_text(script.replace(target,target.replace('eval.sh','ace-run.sh')))
+                  case_summary['candidate_test_sh_sha256']=sha(launcher)
+                  case_summary['candidate_asset_sha256']=new_files
+                  assert sha(task/'tests/eval.sh')==case['inputs']['eval.sh']
+                  case_ok=True
+              except Exception as exc:case_summary.update(status='case_preflight_blocked',stage=stage,error_type=type(exc).__name__)
+              for agent in ['oracle','nop']:
+                  attempt={'task':n,'agent':agent,'fresh_harbor_execution':False};summary['attempts'].append(attempt)
+                  if not case_ok:attempt['status']='not_run_case_preflight_blocked';continue
+                  if time.monotonic()-start>55*60:attempt['status']='not_run_job_budget';continue
+                  name='carbon'+n+'-'+agent;before=ids('containers');began=time.monotonic();events=None;ef=None
+                  folder=P('trials')/name
+                  attempt['log_recovery_accepted']=False
+                  try:
+                      ef=(private/(name+'-events.jsonl')).open('wb');events=subprocess.Popen(['docker','events','--format','{{json .}}'],stdout=ef,stderr=subprocess.DEVNULL)
+                      attempt['fresh_harbor_execution']=True
+                      # Keep only these ephemeral task containers for verifier evidence inspection.
+                      # Stock task config, egress helper and criteria remain unchanged.
+                      with (private/(name+'.log')).open('wb') as f:r=subprocess.run([cli,'trials','start','--path',str(task),'--env','docker','--agent',agent,'--trial-name',name,'--trials-dir',str(P('trials').resolve()),'--no-force-build','--no-delete','--environment-kwarg','keep_containers=true'],stdout=f,stderr=f,timeout=min(2000, max(1,int(start+56*60-time.monotonic()))))
+                      attempt['cli_exit']=r.returncode;folder=P('trials')/name
+                      if (folder/'result.json').is_file():
+                          result=json.loads((folder/'result.json').read_text());attempt['error_category']=error_category(result.get('exception_info')) if result.get('exception_info') else None;attempt['private_result_sha256']=sha(folder/'result.json');attempt['exception_type']=(result.get('exception_info') or {}).get('exception_type');attempt['harbor_rewards']=(result.get('verifier_result') or {}).get('rewards')
+                          report=folder/'verifier/report.json';reward=folder/'verifier/reward.txt'
+                          source_path='/tmp/harbor-submission/model.patch'
+                          manifest=folder/'artifacts/manifest.json'
+                          proof=folder/'verifier/submission.json'
+                          evidence_ok=False
+                          if manifest.is_file() and proof.is_file():
+                              entries=[e for e in json.loads(manifest.read_text()) if e['source']==source_path and e['status']=='ok' and e['type']=='file']
+                              if len(entries)==1:
+                                  actual=folder/entries[0]['destination']; assert actual.resolve().is_relative_to((folder/'artifacts').resolve())
+                                  attestation=json.loads(proof.read_text())
+                                  same=sha(actual)==attestation['submission_sha256']
+                                  empty=actual.stat().st_size==0
+                                  def patchid(p):
+                                      with p.open('rb') as stream:
+                                          out=subprocess.check_output(['git','patch-id','--stable'],stdin=stream,text=True).split()
+                                      return out[0] if len(out)==2 else None
+                                  expected_patch=(actual.is_file() and not empty and patchid(actual) is not None and patchid(actual)==patchid(task/'solution/gold.patch')) if agent=='oracle' else empty
+                                  evidence_ok=same and expected_patch and attestation['empty_submission']==empty and attestation['submission_bytes']==actual.stat().st_size and attestation['base_commit']==case['base_commit']
+                                  attempt['submission']={'manifest_ok':True,'sha256':sha(actual),'bytes':actual.stat().st_size,'expected_patch':expected_patch,'verifier_digest_matches':same,'accepted':evidence_ok}
+                          if report.is_file() and reward.is_file():
+                              q=json.loads(report.read_text());v=float(reward.read_text().strip());expected=1.0 if agent=='oracle' else 0.0
+                              attempt.update(reward=v,resolved=q.get('resolved'),valid_test_output=q.get('valid_test_output'),per_test=q.get('tests_status'))
+                              declared=json.loads((task/'tests/tests.json').read_text())
+                              f2p=q['tests_status']['FAIL_TO_PASS'];p2p=q['tests_status']['PASS_TO_PASS']
+                              f2p_ok=(f2p['success']==declared['FAIL_TO_PASS'] and not f2p['failure']) if agent=='oracle' else (f2p['failure']==declared['FAIL_TO_PASS'] and not f2p['success'])
+                              buckets_ok=f2p_ok and len(declared['FAIL_TO_PASS'])==case['counts']['FAIL_TO_PASS'] and p2p['success']==declared['PASS_TO_PASS'] and len(p2p['success'])==case['counts']['PASS_TO_PASS'] and not p2p['failure']
+                              attempt['status']='expected_semantic_result' if r.returncode==0 and evidence_ok and buckets_ok and v==expected and q.get('valid_test_output') and not result.get('exception_info') and (result.get('verifier_result') or {}).get('rewards',{}).get('reward')==expected else 'semantic_or_infrastructure_mismatch'
+                          else:attempt['status']='missing_exported_grading_evidence'
+                      else:attempt['status']='missing_harbor_result'
+                      stdout=folder/'verifier/test-stdout.txt'
+                      if stdout.is_file():
+                          with stdout.open('rb') as file: raw=file.read(65536)
+                          excerpt=raw.decode(errors='replace')
+                          exceptions=re.findall(r'(?m)^([A-Za-z][A-Za-z0-9_]*(?:Error|Exception)):',excerpt)
+                          allow={'KeyError','TypeError','ValueError','ModuleNotFoundError','ImportError','FileNotFoundError','PermissionError','UnicodeDecodeError','AssertionError','JSONDecodeError','OSError'}
+                          attempt['wrapper_stdout']={'sha256':sha(stdout),'bytes':stdout.stat().st_size,
+                              'traceback':'Traceback (most recent call last)' in excerpt,'grader_frame':'/tests/grade.py' in excerpt,
+                              'upstream_frame':'/tests/upstream.py' in excerpt,
+                              'exception':(exceptions[-1] if exceptions and exceptions[-1] in allow else 'unclassified'),
+                              'missing_command':bool(re.search(r'(?m)^/tests/[^\n]+command not found',excerpt))}
+                      output=folder/'verifier/test_output.log'
+                      if output.is_file() and output.stat().st_size>0:
+                          attempt['test_output_sha256']=sha(output);txt=output.read_text(errors='replace');attempt['dependency_resync_observed']='package.json changed by patch; re-syncing dependencies' in txt.splitlines()
+                          try:
+                              output.read_bytes().decode('utf-8')
+                              attempt['test_output_strict_utf8']=True
+                          except UnicodeDecodeError:
+                              attempt['test_output_strict_utf8']=False
+                          attempt['eval_markers']={'start':'>>>>> Start Test Output' in txt,'end':'>>>>> End Test Output' in txt,
+                              'jest_suite_summary':bool(re.search(r'(?m)^Test Suites:',txt)),
+                              'jest_pass_file':bool(re.search(r'(?m)^PASS\s',txt)),
+                              'jest_fail_file':bool(re.search(r'(?m)^FAIL\s',txt)),
+                              'missing_command': 'command not found' in txt}
+                          # Independent Jest completion witness; preserve every declared official scoring target.
+                          clean=re.sub(r'\x1b\[[0-9;]*[A-Za-z]','',txt)
+                          if ">>>>> Start Test Output" in clean and ">>>>> End Test Output" in clean:
+                              section=clean.split(">>>>> Start Test Output",1)[1].split(">>>>> End Test Output",1)[0]
+                          else:section=''
+                          suites=re.findall(r'(?m)^\s*Test Suites:\s*[^\n]*?(\d+)\s+total\s*$',section)
+                          tests=re.findall(r'(?m)^\s*Tests:\s*[^\n]*?(\d+)\s+total\s*$',section)
+                          expected_invocations={'8469':3,'8720':3}[n]
+                          attempt['jest_completion']={'expected_invocations':expected_invocations,'suite_totals':[int(v) for v in suites],'test_totals':[int(v) for v in tests],'fatal':bool(re.search(r'(?im)(?:heap out of memory|allocation failed|SIGKILL|No tests found|command not found|Jest worker encountered [0-9]+ child process exceptions)',section))}
+                          attempt['jest_suite_completion']=len(suites)==len(tests)==expected_invocations and all(int(v)>0 for v in suites+tests) and not attempt['jest_completion']['fatal']
+                          # Classification only: no raw excerpts leave the runner and no grading changes.
+                          clean=re.sub(r'\x1b\[[0-9;]*m','',txt)
+                          known={
+                              'network_or_dns':r'ENOTFOUND|EAI_AGAIN|ENETUNREACH|ECONNREFUSED|ECONNRESET',
+                              'accessibility_engine':r'ace engine|rule archive|archives\.json|accessibility-checker',
+                              'snapshot_mismatch':r'Snapshot name:|Snapshot:|Number of snapshots failed|Snapshot Summary',
+                              'timeout':r'exceeded timeout|Timeout - Async callback|timed out',
+                              'dependency_resolution':r'Cannot find module|Module not found|Could not resolve',
+                              'assertion':r'expect\(received\)|AssertionError',
+                              'type_error':r'\bTypeError:',
+                          }
+                          blocks=list(re.finditer(r'(?m)^\s*FAIL\s+((?:packages/)[A-Za-z0-9_./-]+)',clean))
+                          seen={}
+                          wanted=set((attempt.get('per_test') or {}).get('PASS_TO_PASS',{}).get('failure',[]))
+                          for number,block in enumerate(blocks):
+                              filename=block.group(1)
+                              if filename not in wanted: continue
+                              stop=blocks[number+1].start() if number+1<len(blocks) else len(clean)
+                              content=clean[block.end():stop]
+                              content=re.split(r'(?m)^\s*(?:PASS\s|Test Suites:|>>>+ End Test Output)',content,maxsplit=1)[0][:12000]
+                              found={name for name,pattern in known.items() if re.search(pattern,content,re.I)}
+                              seen.setdefault(filename,set()).update(found)
+                              detail_patterns={
+                                  'dns_failure':r'\b(?:ENOTFOUND|EAI_AGAIN)\b',
+                                  'connection_failure':r'\b(?:ENETUNREACH|ECONNREFUSED|ECONNRESET)\b',
+                                  'engine_constructor_failure':r'\b(?:ace|ace_ibma)\.Checker is not a constructor\b',
+                                  'archive_manifest_fetch_error':r'(?im)^(?=[^\n]*(?:error|fail|ENOTFOUND|EAI_AGAIN))[^\n]{0,600}archives\.json',
+                                  'engine_asset_fetch_error':r'(?im)^(?=[^\n]*(?:error|fail|ENOTFOUND|EAI_AGAIN))[^\n]{0,600}ace-node\.js',
+                                  'snapshot_assertion':r'(?m)^\s*Snapshot name:',
+                              }
+                              markers=sorted((m.start(),kind) for kind,rx in detail_patterns.items() if (m:=re.search(rx,content)))
+                              if markers and len(attempt.setdefault('p2p_ordered_diagnostic_signals',{}))<12:
+                                  attempt['p2p_ordered_diagnostic_signals'].setdefault(filename,[kind for _,kind in markers[:6]])
+                          attempt['p2p_failure_log_signals']={name:sorted(seen[name]) for name in sorted(seen)[:24]}
+                          local=dict(re.findall(r'(?m)^ACE_LOCAL_RECEIPT (archive_index|node_engine|browser_engine)=([0-9]+)$',txt))
+                          attempt['ace_local_fetches']={k:int(v) for k,v in local.items()}
+                          attempt['install_success_attested']=False
+                          attempt['package_fetch_error_signal']=bool(re.search(r'(?im)^error .*?(?:ENOTFOUND|EAI_AGAIN|ENETUNREACH|ECONNREFUSED|ECONNRESET|network connection)',txt))
+                  except subprocess.TimeoutExpired:attempt['status']='outer_diagnostic_budget_timeout'
+                  except Exception as exc:attempt.update(status='diagnostic_error',error_type=type(exc).__name__)
+                  finally:
+                      containers=[]
+                      baseline_probe_errors=0
+                      def copied_hash(container_id, source_path, name):
+                          target=private/name
+                          process=subprocess.run(['docker','cp',container_id+':'+source_path,str(target)],capture_output=True,text=True,timeout=15)
+                          if process.returncode==0 and target.is_file() and not target.is_symlink():return (sha(target),False)
+                          return (None,process.returncode!=0 and 'could not find the file' in process.stderr.lower())
+                      for cid in ids('containers')-before:
+                          d=json.loads(subprocess.check_output(['docker','inspect',cid],text=True))[0]
+                          labels=d['Config']['Labels'] or {}
+                          project=labels.get('com.docker.compose.project','')
+                          if labels.get('com.docker.compose.service')=='main' and project.startswith(name):
+                              hc=d['HostConfig']
+                              layers=json.loads(subprocess.check_output(['docker','image','inspect',d['Image']],text=True))[0]['RootFS']['Layers']
+                              derived_from_pin=layers[:len(base_layers)]==base_layers
+                              role='verifier' if '__verifier__' in project else 'agent'
+                              log_match={}
+                              if role=='verifier':
+                                  manifest_probes={}
+                                  for label,path in {
+                                      'root':'/testbed/node_modules/accessibility-checker/package.json',
+                                      'react_workspace':'/testbed/packages/react/node_modules/accessibility-checker/package.json',
+                                      'jest_workspace':'/testbed/config/jest-config-carbon/node_modules/accessibility-checker/package.json',
+                                  }.items():
+                                      target=private/(name+'-verified-ace-'+label)
+                                      try:
+                                          dg,missing=copied_hash(cid,path,target.name)
+                                          version=None
+                                          if dg and target.stat().st_size<=65536:
+                                              obj=json.loads(target.read_bytes())
+                                              value=obj.get('version')
+                                              if obj.get('name')=='accessibility-checker' and type(value) is str and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?',value):
+                                                  version=value
+                                          manifest_probes[label]={'version':version,'sha256':dg,'missing':bool(missing)}
+                                      except (OSError,ValueError,TypeError,AttributeError,subprocess.TimeoutExpired):
+                                          manifest_probes[label]={'probe_error':True}
+                                  attempt['ace_installed_manifest_probes']=manifest_probes
+                                  target=private/(name+'-registry-proof.json')
+                                  dg,_=copied_hash(cid,'/logs/verifier/jest-registry-proof.json',target.name)
+                                  if dg and target.stat().st_size<=32768:
+                                      try:attempt['registry_proof']=json.loads(target.read_bytes());attempt['registry_proof_sha256']=dg
+                                      except (OSError,ValueError):attempt['registry_proof']={'status':'invalid'}
+                                  attempt['runtime_evidence_present']={}
+                                  for artifact in ('test_output.log','reward.txt','report.json','submission.json'):
+                                      exported=folder/'verifier'/artifact
+                                      digest,_=copied_hash(cid,'/logs/verifier/'+artifact,name+'-runtime-'+artifact)
+                                      attempt['runtime_evidence_present'][artifact]=digest is not None
+                                      log_match[artifact]=bool(digest and exported.is_file() and digest==sha(exported))
+                              control_hash,_=copied_hash(cid,'/testbed/package.json',name+'-'+role+'-control')
+                              probes={f:copied_hash(cid,'/tests/'+f,name+'-'+role+'-'+f) for f in ('test.sh','grade.py','tests.json','task_metadata.json','upstream.py','ace-serve.py','ace-run.sh','ace-node.js','ace.js','jest-registry.py')}
+                              if role=='agent':
+                                  correct_test_visibility=control_hash is not None and all(missing for _,missing in probes.values())
+                              else:
+                                  correct_test_visibility=all(digest==sha(task/'tests'/f) for f,(digest,_) in probes.items())
+                              treefile=private/(name+'-'+role+'-baseline.tree')
+                              try:
+                                  copied,_=copied_hash(cid,'/usr/local/share/harbor-image-baseline/baseline.tree',treefile.name)
+                                  if copied is None or treefile.stat().st_size!=41:
+                                      tree_id=None
+                                  else:
+                                      contents=treefile.read_bytes()
+                                      tree_id=contents[:-1].decode('ascii') if re.fullmatch(rb'[0-9a-f]{40}\n',contents) else None
+                                  if tree_id is None:baseline_probe_errors+=1
+                              except (OSError,subprocess.TimeoutExpired):
+                                  tree_id=None
+                                  baseline_probe_errors+=1
+                              containers.append({'baseline_tree':tree_id,'id_prefix':cid[:12],'role':role,'derived_from_pin':derived_from_pin,'image':d['Image'],'privileged':hc['Privileged'],'cap_add':hc['CapAdd'] or [],'host_network':hc['NetworkMode']=='host','tests_mount':any(m['Destination']=='/tests' for m in d['Mounts']),'verifier_log_mount':any(m['Destination']=='/logs/verifier' for m in d['Mounts']),'expected_test_file_visibility':correct_test_visibility,'verifier_log_matches':log_match,'runtime_logs_match_export':len(log_match)==4 and all(log_match.values())})
+                      attempt['submission_transport']=manifest_evidence(folder)
+                      attempt['containers']=containers
+                      observed_trees=[c['baseline_tree'] for c in containers]
+                      common_tree=observed_trees[0] if len(observed_trees)==2 and observed_trees[0] is not None and observed_trees[0]==observed_trees[1] else None
+                      attempt['baseline_tree']=common_tree
+                      # Successful clean submission attestation follows the fail-closed baseline verification in the hashed launcher.
+                      attempt['verifier_preapply_baseline_check_completed']=bool((attempt.get('submission') or {}).get('accepted'))
+                      attempt['baseline_match_accepted']=common_tree is not None and attempt['verifier_preapply_baseline_check_completed']
+                      attempt['baseline_probe_errors']=baseline_probe_errors
+                      attempt['scoring_semantics_accepted']=attempt.get('status')=='expected_semantic_result'
+                      separation=len(containers)==2 and {c['role'] for c in containers}=={'agent','verifier'} and len({c['id_prefix'] for c in containers})==2 and len({c['image'] for c in containers})==1 and all(c['derived_from_pin'] and not c['privileged'] and not c['cap_add'] and not c['host_network'] and c['expected_test_file_visibility'] for c in containers) and all(not c['tests_mount'] for c in containers if c['role']=='agent')
+                      attempt['log_recovery_accepted']=bool(attempt.get('test_output_sha256')) and any(c['role']=='verifier' and c['runtime_logs_match_export'] for c in containers)
+                      attempt['separation_accepted']=separation
+                      if events:
+                          events.terminate()
+                          try:events.wait(timeout=5)
+                          except subprocess.TimeoutExpired:events.kill()
+                      if ef:ef.close()
+                      ep=private/(name+'-events.jsonl');et=ep.read_text(errors='replace') if ep.exists() else ''
+                      def is_verifier_deny_event(line):
+                          try:event=json.loads(line)
+                          except ValueError:return False
+                          attributes=event.get('Actor',{}).get('Attributes',{})
+                          action=event.get('Action','')
+                          project=attributes.get('com.docker.compose.project','')
+                          container_name=attributes.get('name','')
+                          target=project or container_name
+                          return action.startswith('exec_create:') and 'deny-all' in action and target.startswith(name+'__verifier__')
+                      attempt['deny_all_exec_events']=sum('deny-all' in x and 'exec_create' in x for x in et.splitlines())
+                      attempt['verifier_deny_all_exec_events']=sum(is_verifier_deny_event(x) for x in et.splitlines())
+                      attempt['grading_accepted']=attempt.get('status')=='expected_semantic_result' and attempt['verifier_deny_all_exec_events']>0 and attempt['separation_accepted'] and attempt['log_recovery_accepted'] and attempt['baseline_match_accepted'] and attempt.get('jest_suite_completion',False)
+                      checkpoint=P(os.environ['RUNNER_TEMP'])/('carbon-'+n+'-'+agent+'-checkpoint.json')
+                      checkpoint.write_text(json.dumps({'case':case_summary,'attempt':attempt,'adapter_commit':adapter,'harbor_commit':harbor,'task_source_commit':source,'run_id':int(os.environ['GITHUB_RUN_ID'])},indent=2,sort_keys=True)+'\n',encoding='utf-8')
+                      attempt['free_bytes_before_cleanup']=shutil.disk_usage('.').free;cleanup_containers(before);attempt['seconds']=round(time.monotonic()-began,2)
+              if setup_ok:
+                  for iid in ids('images')-before_images:subprocess.run(['docker','image','rm','-f',iid],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=25)
+          summary['seconds']=round(time.monotonic()-start,2)
+          assert len(summary['attempts'])==2
+          summary['all_required_grades_accepted']=all(x.get('grading_accepted',False) for x in summary['attempts'])
+          summary['all_required_scoring_semantics_accepted']=all(x.get('scoring_semantics_accepted',False) for x in summary['attempts'])
+          tested_trees=[x.get('baseline_tree') for x in summary['attempts']]
+          summary['both_arms_same_frozen_baseline']=len(tested_trees)==2 and tested_trees[0] is not None and tested_trees[0]==tested_trees[1]
+          summary['same_jest_completion']=len(summary['attempts'])==2 and all(a.get('jest_suite_completion') for a in summary['attempts']) and summary['attempts'][0]['jest_completion']['suite_totals']==summary['attempts'][1]['jest_completion']['suite_totals'] and summary['attempts'][0]['jest_completion']['test_totals']==summary['attempts'][1]['jest_completion']['test_totals']
+          # The scored trial remains untouched. A separate observation explains only
+          # the exact expected failure to import the gold-added component on no-op.
+          witness_cases=json.loads("{\"8469\":{\"selectors\":[\"packages/react/\",\"packages/react/src/components/Toggle\",\"packages/react/src/components/Toggle/Toggle-test.js\"],\"path\":\"packages/react/src/components/Toggle/next/Toggle-test.js\",\"import\":\"./Toggle\",\"expected\":[\"Toggle renders as expected button and label ids should match\",\"Toggle renders as expected renders labelA when unchecked\",\"Toggle renders as expected renders labelB when checked\",\"Toggle renders as expected supports additional css class names\",\"Toggle renders as expected supports sm size\",\"Toggle renders as expected supports to use top label as side label\",\"Toggle behaves as expected supports to be disabled\",\"Toggle behaves as expected can be controlled with props.toggled\",\"Toggle emits events as expected passes along props.onClick to button\",\"Toggle emits events as expected emits props.onToggle when toggled and passes current state\"],\"selected\":[true,true,false]},\"8720\":{\"selectors\":[\"packages/react/\",\"packages/react/src/\",\"packages/react/src/components/ProgressBar/ProgressBar-test.js\"],\"path\":\"packages/react/src/components/ProgressBar/ProgressBar-test.js\",\"import\":\"./ProgressBar\",\"expected\":[\"ProgressBar renders as expected progress bar and label ids match\",\"ProgressBar renders as expected renders helper text when passed\",\"ProgressBar renders as expected still renders accessible when hideLabel is passed\",\"ProgressBar renders as expected renders as indeterminate when no value is passed\",\"ProgressBar renders as expected sets aria-valuenow correctly\",\"ProgressBar renders as expected sets aria-valuemax correctly\",\"ProgressBar renders as expected supports additional css class names\",\"ProgressBar behaves as expected limits value to max\",\"ProgressBar behaves as expected ensures a positive value\"],\"selected\":[true,true,true]}}")
+          def registration_proof(attempts):
+              try:
+                  assert len(attempts)==2
+                  oracle,nop=attempts
+                  assert oracle['agent']=='oracle' and nop['agent']=='nop' and oracle['task']==nop['task']
+                  tid=oracle['task']; expected=witness_cases[tid]
+                  o,z=oracle['registry_proof'],nop['registry_proof']
+                  assert o['status']==z['status']=='complete' and o['task']==z['task']==tid
+                  assert o['original_eval_sha256']==z['original_eval_sha256']==allowlist[tid]['inputs']['eval.sh']
+                  assert o['jest_version']==z['jest_version']=='26.0.1'
+                  assert len(o['invocations'])==len(z['invocations'])==3
+                  for arm in (oracle,nop):
+                      assert arm['status']=='expected_semantic_result' and arm['scoring_semantics_accepted']
+                      assert arm['verifier_deny_all_exec_events']>0 and arm['separation_accepted'] and arm['log_recovery_accepted'] and arm['baseline_match_accepted']
+                      assert not arm['jest_completion']['fatal']
+                      assert len(arm['jest_completion']['suite_totals'])==len(arm['jest_completion']['test_totals'])==3
+                      assert min(arm['jest_completion']['suite_totals'])>0
+                  assert oracle['jest_suite_completion']
+                  for i,(a,b) in enumerate(zip(o['invocations'],z['invocations'])):
+                      assert a['selector']==b['selector']==expected['selectors'][i]
+                      assert a['suites']==b['suites']==oracle['jest_completion']['suite_totals'][i]==nop['jest_completion']['suite_totals'][i]
+                      assert a['tests']==oracle['jest_completion']['test_totals'][i] and b['tests']==nop['jest_completion']['test_totals'][i]
+                      assert a['suite_sha256']==b['suite_sha256'] and a['common_sha256']==b['common_sha256'] and a['common_count']==b['common_count']
+                      if expected['selected'][i]:
+                          assert len(a['target'])==len(b['target'])==1
+                          gold,empty=a['target'][0],b['target'][0]
+                          assert gold['status']=='passed' and not gold['expected_local_import_failure']
+                          assert gold['assertions']==sorted([[name,'passed'] for name in expected['expected']])
+                          assert empty=={'status':'failed','expected_local_import_failure':True,'assertions':[]}
+                          assert a['tests']-b['tests']==len(expected['expected'])
+                      else:
+                          assert a['target']==b['target']==[] and a['tests']==b['tests']
+                      assert b['tests']>0 or (tid=='8720' and i==2 and b['suites']==1 and b['common_count']==0)
+                  return True
+              except (KeyError,AssertionError,TypeError,ValueError,IndexError):return False
+          summary['registration_proof_accepted']=registration_proof(summary['attempts'])
+          summary['diagnostic_accepted']=summary['both_arms_same_frozen_baseline'] and summary['registration_proof_accepted']
+          summary['offline_candidate_local_dependency_attested']=all(any(a.get('ace_local_fetches',{}).get(k,0)>0 for k in ('node_engine','browser_engine')) for a in summary['attempts'])
+          summary['offline_candidate_not_certified_baseline']=True
+          summary['failure_marker']=None if summary['diagnostic_accepted'] else 'DIAGNOSTIC_NOT_ACCEPTED'
+          summary['planned_arms']=[{'task_id':'carbon-design-system__carbon-'+cases[0]['id'],'agent':a,'expected_reward':v} for a,v in [('oracle',1.0),('nop',0.0)]]
+          summary['initial_runner_free_bytes']=initial_disk
+          summary['final_runner_free_bytes']=shutil.disk_usage('.').free
+          summary['run_id']=int(os.environ['GITHUB_RUN_ID'])
+          summary['run_attempt']=int(os.environ['GITHUB_RUN_ATTEMPT'])
+          summary['proof_scope']='Sanitized scores, per-test outcomes, and digests; not a raw regrading bundle.'
+          receipt=P(os.environ['RUNNER_TEMP'])/('carbon-'+cases[0]['id']+'-receipt.json')
+          receipt.write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+          compact = {**summary, 'attempts': []}
+          compact['full_receipt_sha256'] = hashlib.sha256(receipt.read_bytes()).hexdigest()
+          for original in summary['attempts']:
+              arm = dict(original)
+              per_test = arm.pop('per_test', None)
+              if per_test is not None:
+                  arm['per_test_counts'] = {b:{k:len(v) for k,v in status.items()} for b,status in per_test.items()}
+                  arm['test_vector_sha256'] = hashlib.sha256(json.dumps(per_test, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                  arm['fail_to_pass_targets'] = per_test.get('FAIL_TO_PASS', {})
+              compact['attempts'].append(arm)
+          print('SANITIZED_SUMMARY '+json.dumps(compact),flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('## Carbon frozen shard exact-adapter Harbor diagnostic\nOnly sanitized outcomes; raw logs ephemeral. Not full480 or model parity.\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+          if not (summary['diagnostic_accepted'] and summary['offline_candidate_local_dependency_attested']):raise SystemExit(1)
+          PY
+      - name: Upload allowlisted scoring receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: carbon-${{ matrix.id }}-ace-offline-candidate-receipt
+          path: ${{ runner.temp }}/carbon-${{ matrix.id }}-*.json
+          if-no-files-found: error
+          retention-days: 30
