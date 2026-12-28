@@ -1,0 +1,117 @@
+name: SciCode 17 v2 ordinary references batch 2
+on:
+  push:
+    branches: [validation/scicode17-review-20261228]
+    paths: [.github/workflows/scicode17-ordinary-batch2.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scicode17-ordinary-batch2-20261228
+  cancel-in-progress: false
+jobs:
+  ordinary-reference:
+    name: SciCode ${{ matrix.task }} reference and NOP
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        task: ['11', '15', '17', '20', '23', '24']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          ref: ecec4aaa67cd0f38f664a8aeeb42c18c5fef888b
+          persist-credentials: false
+          path: adapter-source
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: harbor-framework/harbor
+          ref: 15914b6bf3ada75f581c65bcf7c0715e786c13d7
+          persist-credentials: false
+          path: harbor-source
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          repository: flyingwagner/scicode-verified
+          ref: f9b1b421ec06977f8412eda5fae47d843deb1046
+          persist-credentials: false
+          path: benchmark-source
+      - name: Run ordinary reference and no-op
+        shell: bash
+        env:
+          TASK_ID: ${{ matrix.task }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(git -C adapter-source rev-parse HEAD)" = ecec4aaa67cd0f38f664a8aeeb42c18c5fef888b
+          test "$(git -C harbor-source rev-parse HEAD)" = 15914b6bf3ada75f581c65bcf7c0715e786c13d7
+          test "$(git -C benchmark-source rev-parse HEAD)" = f9b1b421ec06977f8412eda5fae47d843deb1046
+          private="$(mktemp -d)"
+          export PRIVATE="$private"
+          trap 'rm -rf -- "$private"' EXIT
+          export HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH="$PWD/benchmark-source/scicode_verified/test_data_cleaned.h5"
+          curl --fail --location --retry 2 --max-time 300 --silent --show-error https://github.com/flyingwagner/scicode-verified/releases/download/data/test_data_cleaned.h5 -o "$HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH"
+          echo "2b41a7df40ddc23ce651ec05b8ecb6f8  $HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH" | md5sum -c
+          python3 -m venv "$private/bootstrap"
+          "$private/bootstrap/bin/pip" install 'uv==0.13.9' >"$private/bootstrap.log" 2>&1
+          (cd harbor-source && "$private/bootstrap/bin/uv" sync --frozen --no-dev --python 3.12) >"$private/sync.log" 2>&1
+          py="$PWD/harbor-source/.venv/bin/python"
+          cli="$PWD/harbor-source/.venv/bin/harbor"
+          PYTHONPATH="$PWD/adapter-source/src/scicode-verified/src" "$py" -m scicode_verified.main --benchmark-dir "$PWD/benchmark-source" --output-dir "$private/generated" --task-ids "$TASK_ID" --require-oracle >"$private/generate.log" 2>&1
+          export HARBOR_CLI="$cli"
+          "$py" - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, tomllib
+          root = pathlib.Path(os.environ["PRIVATE"])
+          task_id = os.environ["TASK_ID"]
+          assert task_id in {"11","15","17","20","23","24"}
+          task = root / ("generated/scicode-verified-"+task_id)
+          problem = json.loads((task / "tests/problem_data.json").read_text())
+          assert str(problem["problem_id"]) == task_id
+          expected_steps = sum(not step.get("skipped",False) for step in problem["sub_steps"])
+          assert expected_steps > 0
+          oracle_path = pathlib.Path("adapter-source/src/scicode-verified/oracles") / task_id / "solution.py"
+          expected_oracle_sha = hashlib.sha256((oracle_path.read_text().strip()+"\n").encode()).hexdigest()
+          cfg = tomllib.loads((task / "task.toml").read_text())
+          assert cfg["verifier"]["environment_mode"] == "separate"
+          assert cfg["verifier"]["network_mode"] == "no-network"
+          assert not (task / "environment/docker-compose.yaml").exists()
+          assert (task / "tests/docker-compose.yaml").is_file()
+          receipt = {"scope":"ordinary authored reference and NOP; not agent parity", "task_id":task_id,"expected_steps":expected_steps, "model_calls":0,"adapter":"ecec4aaa67cd0f38f664a8aeeb42c18c5fef888b", "harbor":"15914b6bf3ada75f581c65bcf7c0715e786c13d7", "source":"f9b1b421ec06977f8412eda5fae47d843deb1046", "attempts":[]}
+          for agent, expected in [("oracle",1),("nop",0)]:
+              name = "scicode-"+task_id+"-"+agent
+              folder = root / "trials" / name
+              row = {"agent":agent,"expected_reward":expected,"accepted":False}
+              receipt["attempts"].append(row)
+              try:
+                  with (root/(name+".log")).open("wb") as f:
+                      proc = subprocess.run([os.environ["HARBOR_CLI"],"trials","start","--path",str(task),"--env","docker","--agent",agent,"--trial-name",name,"--trials-dir",str(folder.parent),"--no-force-build"],stdout=f,stderr=f,timeout=600)
+                  result_path=folder/"result.json"
+                  result=json.loads(result_path.read_text())
+                  row["result_sha256"]=hashlib.sha256(result_path.read_bytes()).hexdigest()
+                  row["cli_exit"]=proc.returncode
+                  row["exception_present"]=bool(result.get("exception_info")) or any(bool(step.get("exception_info")) for step in (result.get("step_results") or []))
+                  row["reward_valid"]=result.get("reward_valid")
+                  row["reward"]=(result.get("verifier_result") or {}).get("rewards",{}).get("reward")
+                  v=folder/"verifier"
+                  metrics=json.loads((v/"metrics.json").read_text())
+                  row["metrics"]={k:metrics.get(k) for k in ["reward","steps_passed","total_steps","md5_verified"]}
+                  candidate=folder/"artifacts/app/solution.py"
+                  row["artifact_sha256"]=hashlib.sha256(candidate.read_bytes()).hexdigest() if candidate.is_file() else None
+                  row["reference_artifact_matches"]=row["artifact_sha256"]==expected_oracle_sha if agent=="oracle" else None
+                  row["accepted"]=proc.returncode==0 and not row["exception_present"] and row["reward_valid"] is True and row["reward"]==expected and metrics.get("reward")==expected and metrics.get("md5_verified") is True and metrics.get("total_steps")==expected_steps and metrics.get("steps_passed")==expected_steps*expected and (agent!="oracle" or row["reference_artifact_matches"])
+              except Exception as e:
+                  row["error_category"]=type(e).__name__
+          receipt["accepted"]=all(x["accepted"] for x in receipt["attempts"])
+          print("SCICODE_REFERENCE_RECEIPT "+json.dumps(receipt,sort_keys=True))
+          pathlib.Path("scicode-reference-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          if not receipt["accepted"]:
+              raise SystemExit(1)
+          PY
+      - name: Retain sanitized outcome
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: scicode17-ordinary-${{ matrix.task }}-receipt
+          path: scicode-reference-receipt.json
+          if-no-files-found: warn
+          retention-days: 14
