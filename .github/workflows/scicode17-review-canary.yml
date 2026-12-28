@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   oracle-nop:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
@@ -89,7 +89,7 @@ jobs:
           PY
       - name: Retain sanitized outcome
         if: always()
-        uses: actions/upload-artifact@4cec3d8aa04e39d1eb53cbb3c80e8d412c8bca9f
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: scicode17-review-canary-receipt
           path: scicode-canary-receipt.json
