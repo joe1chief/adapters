@@ -75,7 +75,8 @@ def test_generate_oracle_task(tmp_output_dir: Path):
     assert (task_dir / "task.toml").is_file()
     assert (task_dir / "instruction.md").is_file()
     assert (task_dir / "environment" / "Dockerfile").is_file()
-    assert (task_dir / "environment" / "docker-compose.yaml").is_file()
+    assert not (task_dir / "environment" / "docker-compose.yaml").exists()
+    assert (task_dir / "tests" / "docker-compose.yaml").is_file()
     assert (task_dir / "solution" / "solve.sh").is_file()
     assert (task_dir / "tests" / "test.sh").is_file()
     assert (task_dir / "tests" / "test_outputs.py").is_file()
@@ -101,7 +102,7 @@ def test_generate_oracle_task(tmp_output_dir: Path):
     assert "cat > /app/solution.py" in solve_text
 
     # Check docker-compose contains bind mount
-    compose_text = (task_dir / "environment" / "docker-compose.yaml").read_text()
+    compose_text = (task_dir / "tests" / "docker-compose.yaml").read_text()
     assert "HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH" in compose_text
     assert ":/app/test_data.h5:ro" in compose_text
 
@@ -360,3 +361,48 @@ def test_structural_validation_zero_errors_zero_warnings():
     assert len(report.errors) == 0, f"Errors found: {report.errors}"
     assert len(report.warnings) == 0, f"Warnings found: {report.warnings}"
     assert len(report.passed) >= 30
+
+
+def test_verifier_submission_namespace_ordinary_function(tmp_path, monkeypatch):
+    """Ordinary scientific code still works with independent assertion globals."""
+    template_tests = ADAPTER_ROOT / "src/scicode_verified/task-template/tests"
+    sys.path.insert(0, str(template_tests))
+    import test_outputs
+
+    (tmp_path / "scicode_utils.py").write_text(
+        "def process_hdf5_to_tuple(*args): return [6, 8]\n"
+    )
+    monkeypatch.setattr(test_outputs, "TESTS_DIR", tmp_path)
+    problem = {"problem_id": "synthetic", "required_dependencies": "", "sub_steps": []}
+    step = {
+        "step_number": "1.1",
+        "test_cases": ["assert f(3) == target", "assert f(4) == target"],
+    }
+    solution = "from dataclasses import dataclass\n@dataclass\nclass Scale:\n    factor: int\nscale = Scale(2)\ndef f(x):\n    return x * scale.factor"
+    script = test_outputs.build_script(problem, solution, step)
+    assert test_outputs.run_script(sys.executable, script)
+    assert not test_outputs.run_script(
+        sys.executable, test_outputs.build_script(problem, "def f(x): return x", step)
+    )
+
+
+
+def test_full_generation_pinned_v2(tmp_output_dir):
+    import tomllib
+    adapter = SciCodeVerifiedAdapter(output_dir=tmp_output_dir, split="full")
+    adapter.run()
+    tasks = list(tmp_output_dir.glob("scicode-verified-*"))
+    assert len(tasks) == 64
+    assert {t.name.rsplit("-", 1)[-1] for t in tasks} == set(adapter.manifest["problem_order"])
+    total = skipped = 0
+    for task in tasks:
+        pid = task.name.rsplit("-", 1)[-1]
+        metadata = tomllib.loads((task / "task.toml").read_text())
+        assert metadata["metadata"]["problem_name"] == adapter.records[pid]["problem_name"]
+        assert metadata["verifier"]["environment_mode"] == "separate"
+        assert not (task / "environment" / "docker-compose.yaml").exists()
+        assert (task / "tests" / "docker-compose.yaml").is_file()
+        data = json.loads((task / "tests" / "problem_data.json").read_text())
+        total += len(data["sub_steps"])
+        skipped += sum(bool(step.get("skipped")) for step in data["sub_steps"])
+    assert (total, skipped) == (290, 3)

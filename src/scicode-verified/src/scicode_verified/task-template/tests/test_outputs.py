@@ -165,7 +165,8 @@ def run_script(py: str, script: str) -> bool:
     """Run *script* under environment *py*; True iff it exits 0 and passes all assertions."""
     token = uuid.uuid4().hex
     sentinel = f"__SCICODE_TEST_PASSED_{token}__"
-    run_content = script.replace("__GRADE_SENTINEL_PLACEHOLDER__", sentinel)
+    # Append only trusted verifier text; never rewrite submitted source.
+    run_content = script + "\n" + f"print({sentinel!r})\n"
     fd, path = tempfile.mkstemp(suffix=".py", prefix="scv_grade_", dir="/tmp")
     os.close(fd)
     try:
@@ -181,7 +182,7 @@ def run_script(py: str, script: str) -> bool:
             print("    stderr tail:")
             for ln in p.stderr.strip().splitlines()[-4:]:
                 print(f"      {ln}")
-        return p.returncode == 0 and sentinel in (p.stdout or "")
+        return p.returncode == 0 and sentinel in (p.stdout or "").splitlines()
     except subprocess.TimeoutExpired:
         print(f"    [timed out after {STEP_TIMEOUT_SEC}s]")
         return False
@@ -281,41 +282,32 @@ def build_script(problem_data: dict, solution: str, step: dict) -> str:
         lines.extend(all_future_imports)
         lines.append("")
 
-    # 2. Required dependencies
-    if clean_deps:
-        lines.append(clean_deps)
-        lines.append("")
-
-    # 3. Inject gold code for the official skip steps BEFORE the solution
-    # so that if candidate solution references skip-step functions during module loading,
-    # they are defined.
-    for g in gold_segments:
-        lines.append(g)
-        lines.append("")
-
-    # 4. Candidate submitted solution
-    lines.append(clean_solution)
-    lines.append("")
-
-    # 5. Re-inject gold code AFTER the solution to guarantee precedence over skipped steps
-    for g in gold_segments:
-        lines.append(g)
-        lines.append("")
-
+    # Execute dependencies and solution in their own globals. Copy the resulting
+    # symbols into a distinct namespace for the official assertion code. This
+    # is namespace separation, not a security sandbox for arbitrary Python.
+    prefix = "\n".join(all_future_imports)
+    submission_segments = [prefix, clean_deps, *gold_segments, clean_solution, *gold_segments]
+    submission_source = "\n\n".join(submission_segments)
+    lines.append("import sys, types")
+    lines.append("_scv_module = types.ModuleType('__scicode_submission__')")
+    lines.append("sys.modules[_scv_module.__name__] = _scv_module")
+    lines.append("_scv_submission = vars(_scv_module)")
+    lines.append(
+        f"exec(compile({submission_source!r}, '<scicode-submission>', 'exec'), _scv_submission)"
+    )
+    lines.append("_scv_grading = dict(_scv_submission)")
     lines.append("import sys")
-    lines.append(f"sys.path.insert(0, r'{TESTS_DIR.as_posix()}')")
+    lines.append(f"sys.path.insert(0, {TESTS_DIR.as_posix()!r})")
     lines.append("from scicode_utils import process_hdf5_to_tuple")
     tests = step.get("test_cases", [])
     lines.append(
-        f"targets = process_hdf5_to_tuple({step['step_number']!r}, {len(tests)}, r'{H5_PATH.as_posix()}')"
+        f"_scv_targets = process_hdf5_to_tuple({step['step_number']!r}, {len(tests)}, {H5_PATH.as_posix()!r})"
     )
     for i, tc in enumerate(tests):
-        lines.append("")
-        lines.append(f"target = targets[{i}]")
-        lines.append(tc)
-    lines.append("")
-    # Print the verification sentinel at the very end after all assertions pass
-    lines.append("print('__GRADE_SENTINEL_PLACEHOLDER__')")
+        lines.append(f"_scv_grading['target'] = _scv_targets[{i}]")
+        lines.append(
+            f"exec(compile({tc!r}, '<scicode-assertion>', 'exec'), _scv_grading)"
+        )
     return "\n".join(lines)
 
 

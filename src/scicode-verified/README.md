@@ -175,7 +175,7 @@ background condition, aggregation, agent, model and trial plan with Harbor.
 
 ## Notes & Caveats
 
-1. **Test Data Bind Mount:** `test_data_cleaned.h5` (~1.1 GB) is not baked into the Docker image. You must export `HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH` pointing to your local copy before starting trials or runs. The verifier receives the agent’s /app/solution.py through Harbor artifact transfer; tests and HDF5 are not present in the agent environment. The scoring process inside the verifier still executes submitted Python; this separation does not itself prove protection against a submission tampering with in-process grading.
+1. **Test Data Bind Mount:** `test_data_cleaned.h5` (~1.1 GB) is not baked into the Docker image. You must export `HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH` pointing to your local copy before starting trials or runs. The verifier receives the agent’s /app/solution.py through Harbor artifact transfer; tests and HDF5 are not present in the agent environment. The scoring process now uses distinct submission and assertion namespaces, and appends the completion marker without modifying submission text. It still executes submitted Python in-process; namespace separation is not a security sandbox, and does not establish protection against arbitrary in-process tampering.
 2. **Dual-Environment Docker Image:** The Docker environment builds two isolated virtual environments (`/opt/scicode-verified/envs/2024` and `/opt/scicode-verified/envs/2025`). The initial Docker image build requires ~5-10 minutes depending on network bandwidth and is subsequently cached.
 3. **Excluded Tasks:** Upstream SciCode-Verified v2 excluded Problem 2 due to irremediable specification issues, leaving exactly 64 problems.
 4. **Skip Steps:** Problems 13, 62, and 76 have official skip steps (13.6, 62.1, 76.3). These steps are not scored; their gold implementation is injected into the evaluation script so downstream steps execute successfully.
@@ -206,7 +206,10 @@ export HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH="/absolute/path/to/scicode-verifie
 
 The historical GitHub `data` release contains v2 HDF5 targets
 (`2b41a7df40ddc23ce651ec05b8ecb6f8`); the generator verifies them against the
-pinned v2 manifest and can fetch them when not available locally. Do not pair
+pinned v2 manifest and can fetch them when not available locally using
+`gh release download data --repo flyingwagner/scicode-verified --pattern test_data_cleaned.h5`.
+The pinned v2 skip-step source files are under `data/` (not the subsequent
+`eval_clean/vendor/eval_data/` layout). Do not pair
 these targets with the v2.2 manifest or evaluator.
 
 ## Troubleshooting

@@ -17,3 +17,4 @@ def test_task_description_preserves_unicode_quotes_and_backslashes(tmp_path):
         task = tomllib.load(stream)
     assert task["task"]["description"].endswith(f": {name}.")
     assert task["metadata"]["scicode_problem_id"] == "5"
+    assert task["metadata"]["problem_name"] == name

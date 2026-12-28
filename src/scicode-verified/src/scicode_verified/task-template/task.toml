@@ -35,7 +35,7 @@ difficulty = "hard"
 category = "scientific_computing"
 scicode_problem_id = "{scicode_problem_id}"
 scicode_num_steps = {scicode_num_steps}
-problem_name = "{problem_name}"
+problem_name = {problem_name_toml}
 
 # =============================================================================
 # Verifier Section

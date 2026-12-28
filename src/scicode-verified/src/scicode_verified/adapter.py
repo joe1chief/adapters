@@ -305,6 +305,8 @@ class SciCodeVerifiedAdapter:
                 "data",
                 "--repo",
                 "flyingwagner/scicode-verified",
+                "--pattern",
+                TEST_DATA_FILENAME,
                 "--dir",
                 str(self.data_dir),
             ],
@@ -557,6 +559,10 @@ class SciCodeVerifiedAdapter:
             template.replace("{task_id}", f"scicode-verified-{record['problem_id']}")
             .replace("{scicode_problem_id}", str(record["problem_id"]))
             .replace("{problem_description_toml}", json.dumps(description, ensure_ascii=False))
+            .replace(
+                "{problem_name_toml}",
+                json.dumps(str(record.get("problem_name") or ""), ensure_ascii=False),
+            )
             .replace("{scicode_num_steps}", str(len(record["sub_steps"])))
         )
         (task_dir / "task.toml").write_text(content, encoding="utf-8")
@@ -567,7 +573,9 @@ class SciCodeVerifiedAdapter:
         for (pid, idx), fname in SKIP_STEPS.items():
             if str(record["problem_id"]) != pid:
                 continue
-            path = self.benchmark_dir / "eval_clean" / "vendor" / "eval_data" / fname
+            # The pinned v2 source predates the eval_clean/vendor move.
+            # Preserve the pinned source and dataset rather than silently changing versions.
+            path = self.benchmark_dir / "data" / fname
             if not path.is_file():
                 raise FileNotFoundError(f"Gold skip-step file missing: {path}")
             gold[(pid, idx)] = _strip_imports(path.read_text())
