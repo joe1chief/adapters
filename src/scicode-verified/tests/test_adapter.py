@@ -104,7 +104,7 @@ def test_generate_oracle_task(tmp_output_dir: Path):
     # Check docker-compose contains bind mount
     compose_text = (task_dir / "tests" / "docker-compose.yaml").read_text()
     assert "HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH" in compose_text
-    assert ":/app/test_data.h5:ro" in compose_text
+    assert ":/tests/test_data.h5:ro" in compose_text
 
     # Check problem_data.json
     data = json.loads((task_dir / "tests" / "problem_data.json").read_text())

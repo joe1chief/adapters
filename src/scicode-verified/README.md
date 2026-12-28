@@ -169,18 +169,18 @@ cd ../..
 uv run harbor run -c src/scicode-verified/run_scicode-verified_oracle.yaml
 ```
 
-The separate-verifier migration has not rerun the 20 authored oracles. Before
+On the earlier separate-verifier candidate ecec4aa, all 20 authored references and NOP controls reached their expected scores on native Linux x64 (63 scored sub-steps); this does not establish independent grading for the newer numeric worker. The new worker must repeat that validation. Before
 collecting comparable upstream results, agree the exact source/data revision,
 background condition, aggregation, agent, model and trial plan with Harbor.
 
 ## Notes & Caveats
 
-1. **Test Data Bind Mount:** `test_data_cleaned.h5` (~1.1 GB) is not baked into the Docker image. You must export `HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH` pointing to your local copy before starting trials or runs. The verifier receives the agent’s /app/solution.py through Harbor artifact transfer; tests and HDF5 are not present in the agent environment. The scoring process now uses distinct submission and assertion namespaces, and appends the completion marker without modifying submission text. It still executes submitted Python in-process; namespace separation is not a security sandbox, and does not establish protection against arbitrary in-process tampering.
+1. **Test Data Bind Mount:** `test_data_cleaned.h5` (~1.1 GB) is not baked into the Docker image. You must export `HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH` pointing to your local copy before starting trials or runs. The verifier receives the agent’s /app/solution.py through Harbor artifact transfer; tests and HDF5 are not present in the agent environment. The candidate verifier evaluates official assertions in a trusted controller and executes the submission in a distinct lower-UID worker, with private verifier data/reward directories and a typed numeric-only protocol. No pickle or arbitrary expression reconstruction is used. Unsupported values or infrastructure errors invalidate the trial rather than being counted as a failed sub-step. This is an experimental isolation boundary and requires native runtime validation; it is not a general OS-sandbox certification.
 2. **Dual-Environment Docker Image:** The Docker environment builds two isolated virtual environments (`/opt/scicode-verified/envs/2024` and `/opt/scicode-verified/envs/2025`). The initial Docker image build requires ~5-10 minutes depending on network bandwidth and is subsequently cached.
 3. **Excluded Tasks:** Upstream SciCode-Verified v2 excluded Problem 2 due to irremediable specification issues, leaving exactly 64 problems.
 4. **Skip Steps:** Problems 13, 62, and 76 have official skip steps (13.6, 62.1, 76.3). These steps are not scored; their gold implementation is injected into the evaluation script so downstream steps execute successfully.
-5. **Solution File Contract:** Agents implement all functions in a single `/app/solution.py`; upstream requests one step at a time and evaluates its cumulative prefix. The adapter exposes step background text; that condition needs to be matched and recorded separately for parity. The verifier currently requires an explicit success signal in addition to the subprocess exit status.
-6. **Deployment Limits:** Only local Docker bind mounting has been exercised; cloud support is not established. The 20-task `--split parity` alias is historical and does not identify an agreed independent-agent comparison.
+5. **Solution File Contract:** Agents implement all functions in a single `/app/solution.py`; upstream requests one step at a time and evaluates its cumulative prefix. The adapter exposes step background text; that condition needs to be matched and recorded separately for parity. A scored step passes only after the trusted assertions finish and the controller verifies the lower-UID worker boundary.
+6. **Deployment Limits:** Native Linux x64 GitHub-hosted Docker bind mounting was verified for the preceding ecec4aa candidate; the new independent worker remains pending native validation. The 20-task `--split parity` alias is historical and does not identify an agreed independent-agent comparison.
 
 ## Installation / Prerequisites
 

@@ -16,6 +16,9 @@ on_exit() {
 }
 trap on_exit EXIT
 mkdir -p -- "$reward_dir"
+if [ "$(id -u)" -eq 0 ]; then
+    chmod 0700 -- "${SCV_TESTS_DIR:-/tests}" "$reward_dir"
+fi
 clear_results
 
 # The Python verifier distinguishes candidate outcomes from infrastructure errors.

@@ -536,7 +536,7 @@ class SciCodeVerifiedAdapter:
             "    volumes:\n"
             '      - "${HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH:?'
             "set HARBOR_SCICODE_VERIFIED_TEST_DATA_PATH to an absolute path to a local "
-            'test_data_cleaned.h5 before running harbor}:/app/test_data.h5:ro"\n'
+            'test_data_cleaned.h5 before running harbor}:/tests/test_data.h5:ro"\n'
         )
         tests = task_dir / "tests"
         (tests / "docker-compose.yaml").write_text(compose)
@@ -544,7 +544,9 @@ class SciCodeVerifiedAdapter:
         (tests / "Dockerfile").write_text(
             f"{agent_dockerfile.rstrip()}\n\n"
             "COPY . /tests/\n"
-            "RUN chmod 0755 /tests/test.sh\n"
+            "RUN install -d -m 0755 /opt/scv-worker && "
+            "install -m 0644 /tests/scv_worker.py /opt/scv-worker/scv_worker.py && "
+            "chmod 0700 /tests && chmod 0755 /tests/test.sh\n"
         )
 
     @staticmethod
@@ -698,6 +700,8 @@ class SciCodeVerifiedAdapter:
         shutil.copytree(
             OLD_SCICODE_TESTS_DIR / "scicode", task_dir / "tests" / "scicode"
         )
+        for name in ("scv_worker.py", "scv_independent.py"):
+            shutil.copy2(OLD_SCICODE_TESTS_DIR / name, task_dir / "tests" / name)
 
     def _write_problem_data(self, task_dir: Path, record: dict) -> None:
         pid = str(record["problem_id"])
