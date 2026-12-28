@@ -1,0 +1,1181 @@
+{
+  "scope": "Public sanitized receipts only; ordinary reference and NOP, not full 64-task execution, not security certification, not matched agent/model parity.",
+  "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+  "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+  "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+  "dataset_candidate": "78e819889a20946cfaff07764663152c6c23ddb4",
+  "counts": {
+    "reference_tasks": 20,
+    "reference_passes": 20,
+    "nop_tasks": 20,
+    "nop_expected_zero": 20,
+    "reference_scored_substeps": 63,
+    "known_wrong_submissions": 1,
+    "known_wrong_expected_zero": 1,
+    "model_calls": 0
+  },
+  "runs": [
+    {
+      "run_id": 52304459451,
+      "job_id": 161759172646,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "c86666182f0e4ff6be9f10f533ea6bea56eb3e058bc0cb34ae59bd85b59c6d1b",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "7cd5de66faab9cf837cbdf69564d7562c24700eff65d7464974ae66cfd7d4193",
+            "reward": 1,
+            "reward_valid": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "7793b54fb6d3852cdc84628373ba141008a2f64232a2ac75e2c9aeefc9d7f003",
+            "reward": 0,
+            "reward_valid": true
+          }
+        ],
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "23"
+      }
+    },
+    {
+      "run_id": 52304459451,
+      "job_id": 161759173118,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "5473820324bea2a50f231b9184da12e75c92c6b18f69052c8177bef3ae74ee78",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 1,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "bf316e1aea1ad7edfe3e9eec417795b667b4409282f68778e2dbc839fb83ff14",
+            "reward": 1,
+            "reward_valid": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "9fbcb0ed785070f59464415581930546439f7ae612ee497ec3cae0a3803cad7f",
+            "reward": 0,
+            "reward_valid": true
+          }
+        ],
+        "expected_steps": 1,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "8"
+      }
+    },
+    {
+      "run_id": 52304459451,
+      "job_id": 161759173127,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "48d08b139f4eec6bb35f4b1e96b46e94c74beaf7b056556700fd2627f4ecb3b7",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 1,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "3abd983f6d3b018efcc812943ca4406c1589efd11264e2c6240b35e0934b8f3f",
+            "reward": 1,
+            "reward_valid": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "e9afbf78d10d8c92b20c80c75a8d0b83f7363cafcb0841995339f2486efd97c6",
+            "reward": 0,
+            "reward_valid": true
+          }
+        ],
+        "expected_steps": 1,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "74"
+      }
+    },
+    {
+      "run_id": 52304459451,
+      "job_id": 161759173179,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "2ca854a6a534692bb2851dbee22f609220be8cec41384d8cef42efed91ebe18f",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 2,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "94d8f1c794695581e25432af66cfb132e7c364d87861be2490fe19bf9c5ce298",
+            "reward": 1,
+            "reward_valid": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "3c88e7ac449c8b40def7caa4b50969a521be8fe41ddbaa4febc0bb8dc6a315c4",
+            "reward": 0,
+            "reward_valid": true
+          }
+        ],
+        "expected_steps": 2,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "16"
+      }
+    },
+    {
+      "run_id": 52304459451,
+      "job_id": 161759173250,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "4eea6e148f3fddc242fcdeaf1de673217d947b23622dc651af16c8ff52ce4168",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 1,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "80f84931c160130eabf5f2a556510796bd3affc9469ee79884ece97bbcac0017",
+            "reward": 1,
+            "reward_valid": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "8ee8f4de2baf0cc0106e57140fca99aab306d2cc98cf6966d0632a8e0f9d093a",
+            "reward": 0,
+            "reward_valid": true
+          }
+        ],
+        "expected_steps": 1,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "5"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020303,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "e1a6cf4d7942a70c2e2736d2d3acb9aeef33bb123fea9b9ee75b818714379a69",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 12,
+              "total_steps": 12
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "159f3f5d603b63f9ff6be740cea5fa5e72adbcdc859edb7c0da4157d047ea203",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 12
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "c1bc43604b17a2bc5cbffac75952fc9b0b1245620fb5d521fed1bd025cfd42db",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 12,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "11"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020694,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "e6152bb75b3fbeb008941b1c3915ded85d9b82472262bc807c0075ae3a9a67f6",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "6eb6f8382e5e60c17e9617e0455e5e16893bb33a781a4dac734df53842904cf4",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "054db43453c5d7ad1a53445b7ee845e4548291608c22fe5af55edc552f7f227d",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "39"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020709,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "52607e27aeb9548e9a746374cd8f2a9f6ac3da3d5350f09a5df9ea6c8312a8c7",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "1115abd4dcd57ee338dd21257d0a3d0c1cf60d8a6210ff8882cb87480f604367",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "6e4a56d88f54b150d64341b6ba67b1d0fd41db4b2e2c0b38f7f0cf48965ce71f",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "35"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020718,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "c982a9231d128e3cf05ae1705283e5a811878b9811bfa2214384c0a2ddf44ec1",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 2,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "ce58ef03976b824b47fbae152f8087c1fbb6d91aa0ada331e808908ea6767623",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "414b97fb3a874e60e036925e9ed402e6ce86f962864e787db0f31b4cb3d5fa24",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 2,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "20"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020722,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "e7d17bacd3439e74e7dc647a8a35cc413be5dd9896c728f894537f828ad89807",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "df9946e15716ae79fd870fe3468b9c1319b50022ab8e218639c48a37007d0473",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "2ac774b6e87da760c9e38e7ca9b4444a743418595390ec8162a46ed63e53f62e",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "24"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020774,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "d8f72857f13ecaed15962060fdd2575fab036f6f5adf127292105a162e930d76",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 2,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "7542149a63b250489482968056e5017d895b565a161ff76b7816a3f723efafb8",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "43c082d173a394397813d5becf99a278319a5b21e8d1d0dcfb4ff801088f8ba6",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 2,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "15"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020803,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "b34a14de07b6babacc7bdac845f645fcfd57a744d5ca787e54fbf32497ae62b5",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "f464be6b430858437dbf17d3c931b3a29ddcd943dc106cd70ad81f91f2989507",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "15c660590104fb89546da78cb946741400e989e04db4fa775e1b994d7ed37341",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "42"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020808,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "01da09314b20386f961fe909ff5ec4f7aff467f224d4c880d5fe5a7b585bf031",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "8feacda5768b66598068959dc746fbb2671e9f3b13140149347ef22226755cb0",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "70cf70a956d79cda09479f00aff2d509aee81ee1edf07b985ea7af528aa46022",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "32"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020848,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "f03dc84c1831ebb0a20e04d27e10cc2e94103f78ba4d95e477857a20a19ad95b",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "1e505c9157601e8f711bde6bbfc8c51f8bd59e31f5876d7082f959c1461e23ae",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "dd1d8ab94c25d4cea0a3dfccc42fe09ca2b8063d7434c040f1ebfc5d371c693e",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "41"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020945,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "e9ed8971ea7710613d7a9e2f3e8ea5231867413b59ba5d09bb969d22703da2ea",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 1,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "99f575767b04a861841d58fb00512f2808a95f9ede2d306779a9d98fdf0c53e2",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "d7e22b360e17b1a368e59a9398a37abe961bc4cf7a8a9512b2aba9fea302de9b",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 1,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "9"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765020956,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "0e6f8a94670dc9b8cbb1cfc1a4f2cb673fcd451815b913f77a4ac139ac7c9ed3",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 2,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "039a4cb31c9dbedbd458e3bde5ec26faf98b26ee194b1a5c75e02faabe5559df",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 2
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "53ede4d76bdec64d8fce000b31e61b4c79a8f4796342a01e86db2b48cb4bb855",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 2,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "17"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765021116,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "fcded4e5c31400ec1725a01d4f0882a9273be01fc9e02514d78f95d17d620e6e",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 3,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "ac98903544927e1f6627a56622d7dedb66caf1f85c48371a2ee5f4da2a32643a",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 3
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "91ce41fe8a602644f8d492e2a65fb6c8860d978792e8941d78c394f8ad50805b",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 3,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "25"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765023793,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "762e2f53cb7bc2cf62d156600ab39e6a78c7396304b6468ba5ab8eca99f86110",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 4,
+              "total_steps": 4
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "c29715f4d71d901c5ff92998d0ec7131662fc74024b1145fd64249bd67c1cd1d",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 4
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "672460eca0c476263421534e38618e534c3f82cbaecb45ed62e0a9de243afc45",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 4,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "48"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765023988,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "bc1ff61b14fc4bc35986fb33c213290170836348623fb961005d41acfec0ca94",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 7,
+              "total_steps": 7
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "a2038e8fb5b5222eed702d87570b19c1325cf61c579ea1fc39015e40adea9c51",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 7
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "fa5b9595329609786c6883eeaa502ad8f2bbcef1a11b1870f4fb464e05b2a154",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 7,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "80"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765024034,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "61c46f12cdd60aa0d10acc87f30e96b438760e139960b306cffbe27a66b7eb36",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 1,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 1,
+              "steps_passed": 4,
+              "total_steps": 4
+            },
+            "reference_artifact_matches": true,
+            "result_sha256": "c60270f522c4421771a71cbf56160f43f410a251daaeb23c63f747a6bb384cdf",
+            "reward": 1,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          },
+          {
+            "accepted": true,
+            "agent": "nop",
+            "artifact_sha256": null,
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "missing_submission",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 4
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "21fc1bf008130ec6f9d2f0aa2f0ac2b41b5c126e338ada7e93e20bfce5729f22",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": null
+          }
+        ],
+        "control": "reference_and_nop",
+        "expected_steps": 4,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "56"
+      }
+    },
+    {
+      "run_id": 52306189356,
+      "job_id": 161765024281,
+      "receipt": {
+        "accepted": true,
+        "adapter": "080d99b8a3b8ae1cb6a3b7deeb91875863df867c",
+        "attempts": [
+          {
+            "accepted": true,
+            "agent": "oracle",
+            "artifact_sha256": "c9e4f662b2a45b4062f6a80f1bb225b419df0f71e3d9a759f1a74c0c78f6435f",
+            "cli_exit": 0,
+            "exception_present": false,
+            "expected_reward": 0,
+            "metrics": {
+              "grading_mode": "independent_numeric_worker",
+              "md5_verified": true,
+              "reward": 0,
+              "steps_passed": 0,
+              "total_steps": 1
+            },
+            "reference_artifact_matches": null,
+            "result_sha256": "d9435257fa778f25740d862fad5f085734c5976062026b5df2a5eb895aabaea5",
+            "reward": 0,
+            "reward_valid": true,
+            "submitted_artifact_matches": true
+          }
+        ],
+        "control": "known_wrong_numeric",
+        "expected_steps": 1,
+        "harbor": "15914b6bf3ada75f581c65bcf7c0715e786c13d7",
+        "model_calls": 0,
+        "scope": "independent lower-UID numeric grader reference and NOP; not agent parity",
+        "source": "f9b1b421ec06977f8412eda5fae47d843deb1046",
+        "task_id": "5"
+      }
+    }
+  ]
+}
