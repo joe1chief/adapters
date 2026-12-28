@@ -105,7 +105,9 @@ def test_selected_task_ids_splits():
     parity_adapter = SWEBenchMultimodalAdapter(
         output_dir=Path("/tmp/dummy"), split="parity"
     )
-    assert len(parity_adapter._selected_task_ids()) == 25
+    # Never silently substitute a prefix when the agreed official IDs are absent.
+    with pytest.raises(ValueError, match="Parity cohort missing official test tasks"):
+        parity_adapter._selected_task_ids()
 
     limit_adapter = SWEBenchMultimodalAdapter(
         output_dir=Path("/tmp/dummy"), split="test", limit=5
@@ -429,3 +431,26 @@ def test_problem_assets_preserve_bytes_at_both_destinations(tmp_output_dir):
     expected = hashlib.sha256(content).hexdigest()
     for dest in [task / 'problem_assets/0-example.png', task / 'environment/problem_assets/0-example.png']:
         assert hashlib.sha256(dest.read_bytes()).hexdigest() == expected
+
+
+def test_agreed_parity_cohort_is_exact_ordered_and_held(tmp_path):
+    import json
+    import yaml
+    from swebench_multimodal.adapter import PACKAGE_DIR
+    cohort = json.loads((PACKAGE_DIR / "parity_cohort.json").read_text())
+    assert len(cohort["task_ids"]) == len(set(cohort["task_ids"])) == 24
+    assert len({tid.split("__")[0] for tid in cohort["task_ids"]}) == 7
+    assert cohort["held_task_ids"] == ["openlayers__openlayers-13333"]
+    assert cohort["model_parity_ready"] is False
+    source = tmp_path / "source"
+    source.mkdir()
+    for tid in [*cohort["task_ids"], "extra__repo-1"]:
+        folder = source / tid
+        folder.mkdir()
+        (folder / "task.yaml").write_text(yaml.safe_dump({"instance_id": tid,"split":"test"}))
+    adapter = SWEBenchMultimodalAdapter(tmp_path/"out", source, split="parity")
+    with pytest.warns(UserWarning, match="packaging review only"):
+        assert adapter._selected_task_ids() == cohort["task_ids"]
+    adapter.task_metadata[cohort["task_ids"][0]]["split"] = "dev"
+    with pytest.raises(ValueError, match="Parity cohort missing official test tasks"):
+        adapter._selected_task_ids()

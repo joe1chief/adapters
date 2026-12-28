@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "task_source_commit": "8d3ed32f37af9ceb8b5778b92a0088384ed057d4",
+  "upstream_harness_commit": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+  "status": "agreed_initial_selection_pending_replacement_and_protocol",
+  "approval_reference": "https://github.com/harbor-framework/adapters/pull/19#issuecomment-6938638619",
+  "pending_replacement_reference": "https://github.com/harbor-framework/adapters/pull/19#issuecomment-6967317347",
+  "official_split": "test",
+  "task_ids": [
+    "GoogleChrome__lighthouse-10176",
+    "GoogleChrome__lighthouse-11489",
+    "GoogleChrome__lighthouse-14479",
+    "GoogleChrome__lighthouse-1549",
+    "bpmn-io__bpmn-js-1011",
+    "bpmn-io__bpmn-js-1080",
+    "bpmn-io__bpmn-js-1083",
+    "carbon-design-system__carbon-10188",
+    "carbon-design-system__carbon-10214",
+    "carbon-design-system__carbon-10225",
+    "carbon-design-system__carbon-11416",
+    "grommet__grommet-2061",
+    "grommet__grommet-2695",
+    "grommet__grommet-6282",
+    "openlayers__openlayers-10340",
+    "openlayers__openlayers-10982",
+    "openlayers__openlayers-11226",
+    "openlayers__openlayers-13333",
+    "prettier__prettier-11884",
+    "prettier__prettier-14262",
+    "prettier__prettier-16347",
+    "highlightjs__highlight.js-2684",
+    "highlightjs__highlight.js-2703",
+    "highlightjs__highlight.js-2960"
+  ],
+  "pilot_ids": [
+    "GoogleChrome__lighthouse-1549",
+    "grommet__grommet-2061"
+  ],
+  "held_task_ids": [
+    "openlayers__openlayers-13333"
+  ],
+  "runs_per_side": 3,
+  "protocol": {
+    "vision_agent": null,
+    "model": null,
+    "image_delivery": null,
+    "tools": null,
+    "image_digests": null,
+    "budget": null
+  },
+  "model_parity_ready": false
+}

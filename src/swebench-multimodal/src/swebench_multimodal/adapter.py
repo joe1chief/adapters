@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import uuid
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -189,13 +190,17 @@ class SWEBenchMultimodalAdapter:
                 if tid not in selected:
                     selected.append(tid)
         elif self.split == "parity":
-            # 25 tasks from the official test split
-            test_ids = [
-                tid
-                for tid in self.all_task_ids
-                if self.task_metadata[tid].get("split") == "test"
-            ]
-            selected = test_ids[:25]
+            # This is the reviewer-agreed original cohort for packaging review,
+            # not an authorization or a claim that model parity is ready to run.
+            cohort = json.loads((PACKAGE_DIR / "parity_cohort.json").read_text(encoding="utf-8"))
+            selected = cohort["task_ids"]
+            if len(selected) != 24 or len(set(selected)) != 24:
+                raise ValueError("Invalid parity cohort inventory")
+            missing = [tid for tid in selected if self.task_metadata.get(tid, {}).get("split") != "test"]
+            if missing:
+                raise ValueError(f"Parity cohort missing official test tasks: {missing}")
+            if not cohort["model_parity_ready"]:
+                warnings.warn("Parity cohort is for packaging review only; replacement and model protocol remain pending.", stacklevel=2)
         elif self.split in ("test", "dev"):
             selected = [
                 tid

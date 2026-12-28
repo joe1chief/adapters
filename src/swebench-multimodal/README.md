@@ -64,11 +64,10 @@ uv run harbor run -c src/swebench-multimodal/run_swebench_multimodal.yaml
 ### Running Individual Trial
 
 ```bash
-# Run single task with oracle
-uv run harbor trial start -p datasets/swebench-multimodal/automattic-wp-calypso-21409
+# Run the Lighthouse oracle pilot (no model API)
+uv run harbor trial start -p datasets/swebench-multimodal/googlechrome-lighthouse-1549 -a oracle
 
-# Run single task with agent
-uv run harbor trial start -p datasets/swebench-multimodal/automattic-wp-calypso-21409 -a terminus-2 -m "gpt-5-mini-2025-08-07"
+# Agent/model commands will be added after the common vision-capable protocol is agreed.
 ```
 
 ## Usage: Create Task Directories
@@ -97,7 +96,7 @@ Available flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-No independent model parity experiment has been completed. `parity_experiment.json` is intentionally empty; the unrelated historical artifact link and invalid exit-code oracle metrics have been removed.
+No independent model parity experiment has been completed. The `--split parity` selector now uses the [reviewer-agreed initial 24-task inventory](https://github.com/harbor-framework/adapters/pull/19#issuecomment-6938638619) stored in `src/swebench_multimodal/parity_cohort.json`, across seven repositories. It is for packaging review only: OpenLayers #13333 remains in that inventory pending an agreed replacement, and neither the model protocol nor budget has been agreed. The two pilot tasks are Lighthouse #1549 and Grommet #2061. The full official 480-task test split is unchanged. `parity_experiment.json` is intentionally empty; the unrelated historical artifact link and invalid exit-code oracle metrics have been removed.
 
 Corrected local Docker/Harbor validation on 2026-10-23 executed all 25 tasks selected by the original committed `parity` rule at task-source commit `8d3ed32f37af9ceb8b5778b92a0088384ed057d4`: 24 golden patches scored 1; Lighthouse 1549 scored 0 because a required PASS_TO_PASS test exceeded its unchanged 2-second Mocha timeout. One identical rerun also scored 0 at the same timeout; both attempts are retained. All 45 FAIL_TO_PASS cases passed; 417 of 418 PASS_TO_PASS cases passed. Three real unsolved controls (10176, 10295, 12970) scored 0, and the missing 10176 Harbor final result was recovered by rerunning that control. These are historical local grading checks, not a new model parity experiment. The exact historical execution manifest was unavailable; this cohort was reconstructed from the committed selection rule. Host validation used amd64 official images pinned by digest and isolated Docker networking, with compatibility overrides in validation copies; it did not evaluate visual-agent performance. Raw logs, final results, commands and image/patch hashes are delivered as local review evidence.
 
@@ -152,6 +151,6 @@ This adapter was developed and contributed by Chengfeng Zhou ([joe1chief1993@gma
 
 `run_swebench-multimodal.yaml` uses a relative `datasets/swebench-multimodal` path and defaults to oracle over all generated tasks. The underscore-named configs are compatibility aliases with the same safe default. Model runs require explicitly editing the agent configuration.
 
-Issue images are supplied as files in `/testbed/problem_assets`, rather than direct multimodal image inputs. Agent image-tool support must be verified before model parity. The historical parity subset is the first 25 sorted test IDs and is not a representative sample. Upstream container tags may float; source and image revisions must be pinned in any new experiment manifest. No new model parity or full-dataset oracle claim is made by these configuration fixes.
+Issue images are supplied as files in `/testbed/problem_assets`, rather than direct multimodal image inputs. Agent image-tool support must be verified before model parity. The historical 25-task subset was the first 25 sorted test IDs and was not a representative sample; it is no longer the parity selector. Upstream container tags may float; source and image revisions must be pinned in any new experiment manifest. No new model parity or full-dataset oracle claim is made by these configuration fixes.
 
 For immutable environments, set each source task.yaml `image` to its verified trusted image reference with `@sha256:<64 lowercase hex characters>` before generation. Optional tags may precede the digest. The adapter preserves the complete reference in the Dockerfile and grading metadata; it never resolves a floating tag automatically. Record the source commit and the digest mapping with experiment artifacts.
