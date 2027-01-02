@@ -17,6 +17,16 @@ jobs:
           sparse-checkout: |
             src/biocoder/src/biocoder/task-template/tests/test_runner.py
             src/biocoder/tests/test_verifier_insertion.py
+            src/biocoder/tests/differential_insertion.py
+          sparse-checkout-cone-mode: false
+      - name: Checkout only the pinned baseline runner
+        uses: actions/checkout@v6
+        with:
+          ref: b656af1f48d2c94be96e658532688b5ec9999d9e
+          path: baseline
+          persist-credentials: false
+          sparse-checkout: |
+            src/biocoder/src/biocoder/task-template/tests/test_runner.py
           sparse-checkout-cone-mode: false
       - name: Compile synthetic arithmetic fixtures and test both insertion paths
         shell: bash
@@ -24,3 +34,11 @@ jobs:
           test "$(uname -m)" = x86_64
           python3 --version
           python3 -B -m unittest discover -s src/biocoder/tests -p test_verifier_insertion.py -v
+      - name: Pin baseline and run compile-only OLD versus NEW differential matrix
+        shell: bash
+        env:
+          BIOCODER_BASELINE_RUNNER: ${{ github.workspace }}/baseline/src/biocoder/src/biocoder/task-template/tests/test_runner.py
+        run: |
+          test "$(git -C baseline rev-parse HEAD)" = b656af1f48d2c94be96e658532688b5ec9999d9e
+          test -f "$BIOCODER_BASELINE_RUNNER"
+          python3 -B src/biocoder/tests/differential_insertion.py
