@@ -149,6 +149,23 @@ def parse_and_instrument(
     return replaced_code, test_cases
 
 
+def insert_solution(context: str, placeholder: str, code: str) -> str:
+    """Insert a Python solution using upstream BioCoder class indentation.
+
+    Keep the first line at the placeholder's existing indentation. Upstream
+    adds four spaces to continuation lines when the marker is indented.
+    """
+    start = context.index(placeholder)
+    end = start + len(placeholder)
+    in_class = start != 0 and context[start - 1] != "\n"
+    lines = code.split("\n")
+    if in_class and len(lines) > 1:
+        code = lines[0] + "\n" + "".join(
+            "    " + line + "\n" for line in lines[1:]
+        )
+    return context[:start] + code + context[end:]
+
+
 def run_evaluation() -> None:
     solution_path = Path("/app/solution.py")
     golden_path = Path("/tests/golden.py")
@@ -181,8 +198,8 @@ def run_evaluation() -> None:
         write_reward(0.0)
         sys.exit(1)
 
-    candidate_prog = context_template.replace(placeholder, candidate_code)
-    golden_prog = context_template.replace(placeholder, golden_code)
+    candidate_prog = insert_solution(context_template, placeholder, candidate_code)
+    golden_prog = insert_solution(context_template, placeholder, golden_code)
 
     num_test_cases = 5
     cand_inst, test_cases = parse_and_instrument(

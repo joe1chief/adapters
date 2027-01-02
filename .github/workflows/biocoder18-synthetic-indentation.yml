@@ -1,0 +1,26 @@
+name: BioCoder 18 synthetic indentation regression
+on:
+  push:
+    branches:
+      - 'validation/biocoder18-indentation-20270102'
+permissions:
+  contents: read
+jobs:
+  synthetic-only-linux-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout candidate source and synthetic regression
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/biocoder/src/biocoder/task-template/tests/test_runner.py
+            src/biocoder/tests/test_verifier_insertion.py
+          sparse-checkout-cone-mode: false
+      - name: Compile synthetic arithmetic fixtures and test both insertion paths
+        shell: bash
+        run: |
+          test "$(uname -m)" = x86_64
+          python3 --version
+          python3 -B -m unittest discover -s src/biocoder/tests -p test_verifier_insertion.py -v
