@@ -8,6 +8,7 @@ on:
       - src/swebench-multimodal/src/swebench_multimodal/adapter.py
       - src/swebench-multimodal/src/swebench_multimodal/main.py
       - src/swebench-multimodal/tests/test_prism2678_packaging_preview.py
+      - src/swebench-multimodal/tests/test_prism2678_differential.py
 permissions:
   contents: read
 jobs:
@@ -20,6 +21,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 8
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -70,3 +72,17 @@ jobs:
             tests/test_recovery.py::test_cleanup_stays_inside_install_lock \
             tests/test_recovery.py::test_stale_backup_cannot_replace_latest_after_interrupted_swap \
             tests/test_recovery.py::test_failed_old_backup_cleanup_prevents_new_backup
+      - name: Compare pinned baseline and preview on inert fixtures
+        working-directory: src/swebench-multimodal
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          base=c63660114b251c41822b71a299680c1f42689ff4
+          prefix=src/swebench-multimodal/src/swebench_multimodal
+          git -C "$GITHUB_WORKSPACE" cat-file -e "$base^{commit}"
+          git -C "$GITHUB_WORKSPACE" diff --exit-code "$base" HEAD -- "$prefix/task-template"
+          baseline="$(mktemp -d)"
+          git -C "$GITHUB_WORKSPACE" show "$base:$prefix/adapter.py" > "$baseline/adapter.py"
+          git -C "$GITHUB_WORKSPACE" show "$base:$prefix/main.py" > "$baseline/main.py"
+          MM19_DIFFERENTIAL_BASELINE="$baseline" python -B -m unittest discover -s tests -p test_prism2678_differential.py -v
