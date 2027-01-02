@@ -95,6 +95,24 @@ Available flags:
 - `--overwrite`: Overwrite existing task directories.
 - `--task-ids`: List of specific instance IDs to generate.
 
+### Pending PrismJS #2678 packaging-only preview (not accepted)
+
+The pinned upstream task manifest (`8d3ed32f37af9ceb8b5778b92a0088384ed057d4`)
+declares the same emoji URL twice and its task directory has no
+`problem_assets/`. The upstream Dockerfile tolerates its failed download.
+A reviewer proposed documenting and retaining the task; Audrey's decision
+is pending. Default generation continues to fail closed.
+
+For an isolated local packaging check only, use the explicit flag
+`--preview-prism2678-missing-emoji` with the sole task ID
+`--task-ids PrismJS__prism-2678`, a fresh output directory and the exact pinned
+manifest bytes. It must not overwrite an existing task, produce a substitute
+image, alter the prompt, the reference/expected test files, grading metadata or scoring.
+`prompt_asset_status.json` records both declared missing URL entries and
+`prompt_assets_complete: false`, `review_approval: pending`.
+This is neither a complete multimodal prompt nor an accepted oracle or parity case.
+Do not publish this preview or count it toward the official 480-task acceptance.
+
 ## Comparison with Original Benchmark (Parity)
 
 No independent model parity experiment has been completed. `parity_experiment.json` is intentionally empty; the unrelated historical artifact link and invalid exit-code oracle metrics have been removed.

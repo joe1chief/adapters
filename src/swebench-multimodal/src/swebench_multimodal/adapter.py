@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -39,6 +40,14 @@ LIGHTHOUSE_1549_IMAGE = "swebench/sweb.eval.x86_64.googlechrome_1776_lighthouse-
 LIGHTHOUSE_1549_PIN = (
     LIGHTHOUSE_1549_IMAGE + "@sha256:3612d5a8a0a4c78f24fa22b672619f18565cac40cdc4fdb0e50dfdb5e7ce5347"
 )
+
+# Isolated packaging preview for one pinned missing prompt asset. Not approved.
+PRISM_2678_ID = "PrismJS__prism-2678"
+PRISM_2678_MANIFEST_SHA256 = (
+    "e52ea82101ac118efb1b21c7f87888ed01462c47bfdd151b0190780e4d47fae1"
+)
+PRISM_2678_UPSTREAM_REF = "8d3ed32f37af9ceb8b5778b92a0088384ed057d4"
+PRISM_2678_EMOJI_URL = "https://content.markdowner.net/emoji/g/64/1f44d.png"
 
 DEFAULT_SOURCE_DIR = Path(
     os.environ.get(
@@ -110,6 +119,7 @@ class SWEBenchMultimodalAdapter:
         limit: int | None = None,
         overwrite: bool = False,
         task_ids: list[str] | None = None,
+        preview_prism2678_missing_emoji: bool = False,
     ) -> None:
         self.output_dir = Path(output_dir)
         if source_dir:
@@ -122,6 +132,16 @@ class SWEBenchMultimodalAdapter:
         self.limit = limit
         self.overwrite = overwrite
         self.task_ids = task_ids
+        self.preview_prism2678_missing_emoji = preview_prism2678_missing_emoji
+        if preview_prism2678_missing_emoji and (
+            [self._normalize_instance_id(tid) for tid in (task_ids or [])]
+            != [PRISM_2678_ID]
+            or overwrite
+        ):
+            raise ValueError(
+                "Pending Prism #2678 preview requires that sole explicit task ID "
+                "and must not overwrite a task"
+            )
 
         if not self.source_dir.exists():
             raise FileNotFoundError(
@@ -271,9 +291,22 @@ class SWEBenchMultimodalAdapter:
                 raise FileNotFoundError(f"Missing required task file: {src_folder / filename}")
         if not (src_folder / "problem_statement.md").read_text(encoding="utf-8").strip():
             raise ValueError("Empty problem statement")
-        if (meta.get("image_assets") or {}).get("problem_statement") and not (
-            src_folder / "problem_assets"
-        ).is_dir():
+        src_assets = src_folder / "problem_assets"
+        missing_problem_assets = bool(
+            (meta.get("image_assets") or {}).get("problem_statement")
+        ) and not src_assets.is_dir()
+        if self.preview_prism2678_missing_emoji:
+            if (
+                instance_id != PRISM_2678_ID
+                or overwrite
+                or not missing_problem_assets
+                or src_assets.exists()
+                or src_assets.is_symlink()
+                or hashlib.sha256((src_folder / "task.yaml").read_bytes()).hexdigest()
+                != PRISM_2678_MANIFEST_SHA256
+            ):
+                raise ValueError("Not the pinned, missing-directory Prism #2678 preview")
+        elif missing_problem_assets:
             raise FileNotFoundError(f"Missing problem assets: {src_folder}")
 
         if task_dir.exists() and not overwrite:
@@ -378,7 +411,24 @@ class SWEBenchMultimodalAdapter:
             # Ensure build context directory is non-empty so Docker COPY succeeds
             (env_assets / ".gitkeep").touch()
 
-            src_assets = src_folder / "problem_assets"
+            if self.preview_prism2678_missing_emoji:
+                # A provenance receipt, not a substitute image or a grading result.
+                (staging_dir / "prompt_asset_status.json").write_text(
+                    json.dumps(
+                        {
+                            "instance_id": instance_id,
+                            "prompt_assets_complete": False,
+                            "packaging_preview_only": True,
+                            "review_approval": "pending",
+                            "eligible_for_strict_acceptance": False,
+                            "missing_declared_urls": [PRISM_2678_EMOJI_URL] * 2,
+                            "source_manifest_sha256": PRISM_2678_MANIFEST_SHA256,
+                            "reference_manifest_upstream_commit": PRISM_2678_UPSTREAM_REF,
+                        },
+                        indent=2,
+                    ) + "\n",
+                    encoding="utf-8",
+                )
             if src_assets.exists() and src_assets.is_dir():
                 shutil.copytree(src_assets, env_assets, dirs_exist_ok=True)
                 shutil.copytree(

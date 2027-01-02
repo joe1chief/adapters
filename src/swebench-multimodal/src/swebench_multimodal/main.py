@@ -49,6 +49,11 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Explicit list of instance IDs to generate.",
     )
+    parser.add_argument(
+        "--preview-prism2678-missing-emoji",
+        action="store_true",
+        help="Unapproved packaging-only preview; requires only PrismJS__prism-2678.",
+    )
     return parser.parse_args(args)
 
 
@@ -61,6 +66,7 @@ def main(args: list[str] | None = None) -> int:
         limit=parsed.limit,
         overwrite=parsed.overwrite,
         task_ids=parsed.task_ids,
+        preview_prism2678_missing_emoji=parsed.preview_prism2678_missing_emoji,
     )
     print(
         f"Generating SWE-bench Multimodal tasks (split={parsed.split}, limit={parsed.limit}) "
