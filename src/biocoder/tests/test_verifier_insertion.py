@@ -72,6 +72,56 @@ class TestVerifierInsertion(unittest.TestCase):
         )
         compile(assembled, "<synthetic>", "exec")
 
+    def test_class_decorated_method_and_following_member(self):
+        context = "class Example:\n    " + PLACEHOLDER + "\n    marker = 1\n"
+        code = "@staticmethod\ndef add(x):\n    return x + 1"
+        expected = (
+            "class Example:\n"
+            "    @staticmethod\n"
+            "    def add(x):\n"
+            "        return x + 1\n\n"
+            "    marker = 1\n"
+        )
+        assembled = self.runner.insert_solution(context, PLACEHOLDER, code)
+        self.assertEqual(assembled, expected)
+        compile(assembled, "<synthetic>", "exec")
+
+    def test_only_first_placeholder_is_replaced_like_upstream(self):
+        context = PLACEHOLDER + "\n# " + PLACEHOLDER + "\n"
+        assembled = self.runner.insert_solution(context, PLACEHOLDER, "value = 3")
+        self.assertEqual(assembled, "value = 3\n# " + PLACEHOLDER + "\n")
+        compile(assembled, "<synthetic>", "exec")
+
+    def test_missing_placeholder_is_reported(self):
+        with self.assertRaises(ValueError):
+            self.runner.insert_solution("value = 1\n", PLACEHOLDER, "value = 3")
+
+    def test_insertion_composes_with_actual_instrumenter(self):
+        context = (
+            "from __future__ import annotations\n"
+            "class Example:\n    " + PLACEHOLDER + "\n"
+            "result = Example().add(<|int;range=1,9|>)\n"
+        )
+        candidate = "def add(self, x):\n    return x + 1"
+        reference = "def add(self, x):\n    return 1 + x"
+
+        instrumented = []
+        for code in (candidate, reference):
+            assembled = self.runner.insert_solution(context, PLACEHOLDER, code)
+            source, cases = self.runner.parse_and_instrument(
+                assembled, num_tests=5
+            )
+            compile(source, "<synthetic-instrumented>", "exec")
+            self.assertTrue(
+                source.startswith("from __future__ import annotations\n")
+            )
+            self.assertEqual(len(cases), 5)
+            self.assertTrue(
+                all(1 <= int(case["FUZZ_VAR_0"]) <= 9 for case in cases)
+            )
+            instrumented.append(cases)
+        self.assertEqual(instrumented[0], instrumented[1])
+
     def test_both_runner_inputs_pass_through_same_insertion(self):
         """Stop the actual entry point at the second instrumenter call."""
         runner = self.runner
